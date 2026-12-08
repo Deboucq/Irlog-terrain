@@ -6,7 +6,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.pl-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;transform:scale(1.15);box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 8px!important;border-radius:6px}.pl-dragsrc{opacity:.35}#pl-grid .pl-cell.pl-drop{outline:3px solid var(--accent);outline-offset:-3px}#pl-grid [data-iid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.it-date.it-dmv{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+</style><style>
 /* Layout: one column de terrain — gros bouton photo, fiche de nommage type plaque signalétique, liste des photos du jour */
 :root{
   --bg:#ECEEEF; --panel:#FFFFFF; --ink:#1A2228; --muted:#5E6A72; --line:#CDD3D7;
@@ -1602,8 +1603,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .irt-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);text-align:center}
 /* IRLOG plein écran au-dessus de la coque */
 #thr-view{z-index:40}
-/* pas de FLIR ni de Word sur le terrain : c'est COMPANION qui s'en charge */
-#th-word,#th-wch,#th-rinf,#th-wmsg,[data-cam]{display:none!important}
+.irt-rap{gap:12px}.irt-lab{font-size:13px;color:var(--muted)}
+#pf-sig{width:100%;max-width:456px;aspect-ratio:456/240;height:auto;background:#fff;border:1px dashed var(--line);border-radius:12px;touch-action:none;display:block}
+.irt-sigw,.irt-imgf{display:flex;flex-direction:column;gap:6px}.irt-imgf img{max-width:180px;max-height:180px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.irt-main label.irt-file{flex-direction:row;align-items:center;justify-content:center;color:var(--ink);font-size:15px}
 </style>
 </head><body>
 <header class="irt-hd">
@@ -1634,6 +1637,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <label>Prénom *<input id="pf-prenom" autocomplete="given-name"></label>
     <label>Téléphone<input id="pf-tel" type="tel" autocomplete="tel"></label>
     <label>Mail *<input id="pf-mail" type="email" autocomplete="email"></label>
+    <fieldset class="irt-src irt-rap">
+      <legend>Pour le rapport Word (gardé sur ce téléphone)</legend>
+      <label>Caméra<input id="pf-camtype" autocomplete="off" placeholder="THERMACAM T540"></label>
+      <label>N° de série caméra<input id="pf-camsn" autocomplete="off" inputmode="numeric"></label>
+      <div class="irt-sigw"><span class="irt-lab">Signature</span><canvas id="pf-sig" width="456" height="240" aria-label="Signer ici avec le doigt"></canvas>
+        <div class="irt-row irt-gap"><button type="button" class="irt-btn" id="pf-sig-x">Effacer</button><span class="irt-hint" id="pf-sig-st"></span></div></div>
+      <div class="irt-imgf"><span class="irt-lab">Attestation de compétence (CNPP)</span><img id="pf-att-v" alt="" hidden><div class="irt-row irt-gap"><label class="irt-btn irt-file">Photo / image<input type="file" id="pf-att" accept="image/*" hidden></label><button type="button" class="irt-btn" id="pf-att-x" hidden>Retirer</button></div></div>
+      <div class="irt-imgf"><span class="irt-lab">Certificat d'étalonnage caméra</span><img id="pf-cal-v" alt="" hidden><div class="irt-row irt-gap"><label class="irt-btn irt-file">Photo / image<input type="file" id="pf-cal" accept="image/*" hidden></label><button type="button" class="irt-btn" id="pf-cal-x" hidden>Retirer</button></div></div>
+    </fieldset>
     <p class="irt-err" id="pf-err"></p>
     <button type="button" class="irt-btn irt-pri irt-wide" id="pf-save">Enregistrer</button>
   </section>
@@ -1685,9 +1697,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <details open><summary>1. Le principe</summary><p>L'IRLOG Terrain marche <b>sans réseau</b> : tout est gardé sur ce téléphone. En fin d'inter, tu <b>exportes</b> un fichier que tu envoies (Teams, mail…) et que COMPANION importe pour les thermogrammes FLIR et le rapport Word.</p></details>
     <details><summary>2. Créer une inter</summary><p>« ＋ Nouvelle » : client, réf. DV, date. Si le client est dans ta base, tu peux <b>reprendre son dernier IRLOG</b> : équipements et anciens défauts (E1, E2…) sont repris pour leur donner une suite. Sinon pars d'un ancien rapport Q19 Word, ou d'un IRLOG vierge.</p></details>
     <details><summary>3. Pendant l'inter</summary><p>Même IRLOG que dans COMPANION : double appui = RAS, appui long = modifier, lettre de charge N → F → 0, fiches défaut avec n° de thermogramme, photos pour mémoire.</p></details>
-    <details><summary>4. Exporter</summary><p>« Exporter » crée le fichier de l'inter (avec les photos). Choisis Teams, mail… ou enregistre-le. La fiche du client est mise à jour dans ta base pour la prochaine fois. Tu peux ensuite <b>alléger</b> : l'inter et ses photos sont retirées du téléphone, la base client reste.</p></details>
-    <details><summary>5. Partager la base clients</summary><p>Menu ☰ › Base clients › Exporter, puis dépose le fichier « BASE CLIENTS IRLOG » dans le canal Teams. Tes collègues font Importer : leur base se complète, en gardant pour chaque client le passage le plus récent. Tu récupères ainsi le travail d'un collègue chez un client où tu n'es jamais allé.</p></details>
-    <details><summary>6. Installer l'appli</summary><p>Dans Chrome : menu ⋮ › « Ajouter à l'écran d'accueil ». Ouvre-la une fois avec du réseau, ensuite elle marche sans.</p></details>
+    <details><summary>4. Rapport Word et FLIR</summary><p>Dans l'IRLOG, bouton <b>Word</b> : rapport Q19 complet ou simple tableau. Les thermogrammes FLIR s'ajoutent dans chaque fiche défaut. Le rapport prend ton nom, ta caméra, ta signature et ton attestation depuis le <b>profil</b> : renseigne-les une fois.</p></details>
+    <details><summary>5. Exporter</summary><p>« Exporter » crée le fichier de l'inter (avec les photos). Choisis Teams, mail… ou enregistre-le. La fiche du client est mise à jour dans ta base pour la prochaine fois. Tu peux ensuite <b>alléger</b> : l'inter et ses photos sont retirées du téléphone, la base client reste.</p></details>
+    <details><summary>6. Partager la base clients</summary><p>Menu ☰ › Base clients › Exporter, puis dépose le fichier « BASE CLIENTS IRLOG » dans le canal Teams. Tes collègues font Importer : leur base se complète, en gardant pour chaque client le passage le plus récent. Tu récupères ainsi le travail d'un collègue chez un client où tu n'es jamais allé.</p></details>
+    <details><summary>7. Installer l'appli</summary><p>Dans Chrome : menu ⋮ › « Ajouter à l'écran d'accueil ». Ouvre-la une fois avec du réseau, ensuite elle marche sans.</p></details>
   </section>
 </main>
 <input type="file" id="irt-file" accept=".json,application/json,text/plain" hidden>
@@ -1722,7 +1735,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.0";
+const VER="1.1";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1739,7 +1752,11 @@ const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=
 const URLS=new Map();
 async function phUrl(id){if(URLS.has(id))return URLS.get(id);const b=await IDB.get(id).catch(()=>null);if(!b)return null;const u=URL.createObjectURL(b);URLS.set(id,u);return u}
 const ASSETS={async upload(blob){const id=uid("irt_");await IDB.put(id,blob);return{id,url:"irt:"+id,sizeBytes:blob.size,contentType:blob.type}},async list(){return{assets:[],usage:{}}},async delete(){}};
-window.claude={use:async n=>n==="assets"?ASSETS:null};
+const DOWN={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data]);const ok=await give(b,filename,filename);if(!ok){const e=new Error("declined");e.code="declined";throw e}}};
+window.claude={use:async n=>n==="assets"?ASSETS:n==="downloads"?DOWN:null};
+/* le module lit les thermogrammes en /_blob/<id> : on les sert depuis IndexedDB */
+{const F0=window.fetch.bind(window);window.fetch=async(u,o)=>{const s=typeof u==="string"?u:(u&&u.url)||"";const m=s.match(/\/_blob\/(irt_[a-z0-9]+)/);
+  if(m){const b=await IDB.get(m[1]).catch(()=>null);return b?new Response(b,{status:200,headers:{"Content-Type":b.type||"application/octet-stream"}}):new Response("",{status:404})}return F0(u,o)}}
 /* les <img src="irt:…"> sont résolus depuis IndexedDB */
 const fixImg=async im=>{const s=im.getAttribute("src")||"";if(!s.startsWith("irt:"))return;const u=await phUrl(s.slice(4));if(u&&im.getAttribute("src")===s)im.src=u};
 new MutationObserver(ms=>{for(const m of ms){if(m.type==="attributes"){fixImg(m.target);continue}m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.tagName==="IMG")fixImg(n);n.querySelectorAll&&n.querySelectorAll('img[src^="irt:"]').forEach(fixImg)})}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src"]});
@@ -1786,11 +1803,30 @@ function dlgClose(){$("irt-dlg").hidden=true;if(dlg.res){const r=dlg.res;dlg.res
 $("irt-dlg").onclick=e=>{if(e.target.id==="irt-dlg")dlgClose()};
 
 /* ---------- profil ---------- */
-function drawProf(){$("irt-pf-first").hidden=!!PROF;const p=PROF||{};$("pf-nom").value=p.nom||"";$("pf-prenom").value=p.prenom||"";$("pf-tel").value=p.tel||"";$("pf-mail").value=p.mail||"";$("pf-err").textContent="";
+/* ---------- profil : ce qui personnalise le rapport Word ---------- */
+const PIMG={sig:[228,120,"rgba(0,0,0,0)"],att:[697,948,"#fff"],cal:[697,952,"#fff"]};
+const pKey=k=>"prof_"+k;
+async function fitPng(img,k,rot){const[w,h,bg]=PIMG[k];const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,w,h);
+  let iw=img.width,ih=img.height;const turn=rot&&iw>ih&&h>w;if(turn)[iw,ih]=[ih,iw];const sc=Math.min(w/iw,h/ih),dw=iw*sc,dh=ih*sc;x.save();x.translate(w/2,h/2);if(turn)x.rotate(Math.PI/2);
+  x.drawImage(img,-(turn?dh:dw)/2,-(turn?dw:dh)/2,turn?dh:dw,turn?dw:dh);x.restore();return new Promise(r=>c.toBlob(r,"image/png"))}
+const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{res(i);setTimeout(()=>URL.revokeObjectURL(u),1000)};i.onerror=rej;i.src=u});
+async function showPImg(k){const v=$("pf-"+k+"-v"),x=$("pf-"+k+"-x");const b=await IDB.get(pKey(k)).catch(()=>null);if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);if(b){v.src=URL.createObjectURL(b);v.hidden=false;x.hidden=false}else{v.removeAttribute("src");v.hidden=true;x.hidden=true}}
+["att","cal"].forEach(k=>{$("pf-"+k).onchange=async()=>{const f=$("pf-"+k).files[0];if(!f)return;try{const p=await fitPng(await loadImg(f),k,true);await IDB.put(pKey(k),p);showPImg(k)}catch(e){toast("Image illisible")}};
+  $("pf-"+k+"-x").onclick=async()=>{await IDB.del(pKey(k)).catch(()=>{});showPImg(k)}});
+/* signature au doigt */
+const SG={c:$("pf-sig"),d:false,dirty:false};{const c=SG.c,x=c.getContext("2d");const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);SG.d=true;SG.dirty=true;const[a,b]=pt(e);x.lineWidth=4;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#1b2a55";x.beginPath();x.moveTo(a,b);$("pf-sig-st").textContent="Signature modifiée : pense à Enregistrer"};
+  c.onpointermove=e=>{if(!SG.d)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke()};c.onpointerup=c.onpointercancel=()=>{SG.d=false};
+  $("pf-sig-x").onclick=()=>{x.clearRect(0,0,c.width,c.height);SG.dirty="clear";$("pf-sig-st").textContent="Signature effacée : pense à Enregistrer"}}
+async function drawSig(){const c=SG.c,x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);SG.dirty=false;$("pf-sig-st").textContent="";const b=await IDB.get(pKey("sig")).catch(()=>null);if(b){const i=await loadImg(b);x.drawImage(i,0,0,c.width,c.height)}else $("pf-sig-st").textContent="Signe dans le cadre avec le doigt"}
+async function saveSig(){if(SG.dirty==="clear"){await IDB.del(pKey("sig")).catch(()=>{});return}if(!SG.dirty)return;const i=await loadImg(await new Promise(r=>SG.c.toBlob(r,"image/png")));await IDB.put(pKey("sig"),await fitPng(i,"sig"))}
+window.__irtOp=()=>({nom:PROF?(String(PROF.prenom||"").trim()+" "+up(PROF.nom)).trim():"",camsn:PROF&&PROF.camsn||"",camtype:PROF&&PROF.camtype||""});
+window.__irtMedia=async()=>{const o={},M={sig:"word/media/signature.png",att:"word/media/image6.png",cal:"word/media/image7.png"};for(const k in M){const b=await IDB.get(pKey(k)).catch(()=>null);if(b)o[M[k]]=new Uint8Array(await b.arrayBuffer())}return o};
+function drawProf(){$("irt-pf-first").hidden=!!PROF;const p=PROF||{};$("pf-nom").value=p.nom||"";$("pf-prenom").value=p.prenom||"";$("pf-tel").value=p.tel||"";$("pf-mail").value=p.mail||"";$("pf-camtype").value=p.camtype||"";$("pf-camsn").value=p.camsn||"";$("pf-err").textContent="";drawSig();showPImg("att");showPImg("cal");
   document.querySelector("#irt-profil [data-back]").hidden=!PROF}
-$("pf-save").onclick=()=>{const p={nom:up($("pf-nom").value),prenom:$("pf-prenom").value.trim(),tel:$("pf-tel").value.trim(),mail:$("pf-mail").value.trim()};
+$("pf-save").onclick=async()=>{const p={nom:up($("pf-nom").value),prenom:$("pf-prenom").value.trim(),tel:$("pf-tel").value.trim(),mail:$("pf-mail").value.trim(),camtype:$("pf-camtype").value.trim(),camsn:$("pf-camsn").value.trim()};
   if(!p.nom||!p.prenom||!/^\S+@\S+\.\S+$/.test(p.mail)){$("pf-err").textContent="Nom, prénom et un mail valide sont nécessaires.";return}
-  const first=!PROF;PROF=p;LS.set("irt_prof",p);head();toast(first?"Bienvenue "+p.prenom+" !":"Profil enregistré");STACK.length=0;show("home")};
+  try{await saveSig()}catch(e){}const first=!PROF;PROF=p;LS.set("irt_prof",p);head();toast(first?"Bienvenue "+p.prenom+" !":"Profil enregistré");STACK.length=0;show("home")};
 function head(){$("irt-tech").textContent=PROF?techName(PROF):""}
 
 /* ---------- accueil ---------- */
@@ -1808,7 +1844,7 @@ function drawHome(){const L=INTERS.slice().sort((a,b)=>String(b.date).localeComp
     li.querySelector('[data-a="more"]').onclick=()=>moreInter(it);
     ul.appendChild(li)});
   $("irt-off").textContent=(navigator.onLine?"En ligne":"Hors ligne")+" · tout est gardé sur ce téléphone · v"+VER}
-async function openInter(it){if(!window.__thr)return toast("Module IRLOG non chargé");const meta={client:it.client,date:fr(it.date)},c=cliGet(it.client);
+async function openInter(it){if(!window.__thr)return toast("Module IRLOG non chargé");seedInfo(it);const meta={client:it.client,date:fr(it.date),d0:it.date,d1:it.date},c=cliGet(it.client);
   if(!thrData(it.id)&&c&&c.last&&c.last.date!==it.date){const v=await dlg(`<h3>${esc(it.client)}</h3><p>Dernier IRLOG de ce client : <b>${esc(frLong(c.last.date))}</b>${c.last.tech?" ("+esc(c.last.tech)+")":""}, ${c.last.n||0} équipements, ${c.last.d||0} défaut${(c.last.d||0)>1?"s":""}.</p>`,[["Reprendre ce dernier IRLOG","prev","irt-pri"],["Partir d'un IRLOG vierge","vide"]]);
     if(!v)return;if(v==="prev"){const n=await fromBase(it,meta);if(n){toast(n+" équipements repris");try{history.pushState({irt:"thr"},"")}catch(e){}return}}}
   window.__thr.open(it.id,meta,true);try{history.pushState({irt:"thr"},"")}catch(e){}}
@@ -1821,6 +1857,8 @@ async function purge(it){const o=thrData(it.id);const ids=photoIds(o);for(const 
   INTERS=INTERS.filter(x=>x.id!==it.id);saveI()}
 const photoIds=o=>{const s=JSON.stringify(o||{});return[...new Set(s.match(/irt_[a-z0-9]+/g)||[])]};
 
+/* réf. DV de l'inter reprise dans les infos du rapport */
+function seedInfo(it){if(!it||!it.ref)return;const k="pm_thr_info_"+it.id,o=LS.get(k,{})||{};if(!o.refdv){o.refdv=it.ref;LS.set(k,o)}}
 /* ---------- nouvelle inter ---------- */
 let NVF=null;
 function drawNouv(){$("nv-client").value="";$("nv-ref").value="";$("nv-date").value=isoToday();$("nv-err").textContent="";$("nv-hint").textContent="";NVF=null;$("nv-docx-n").textContent="";
@@ -1838,7 +1876,7 @@ $("nv-go").onclick=async()=>{const client=up($("nv-client").value),date=$("nv-da
   if(!client||!date){$("nv-err").textContent="Client et date sont nécessaires.";return}
   if(src==="docx"&&!NVF){$("nv-err").textContent="Choisis le rapport Word (.docx).";$("nv-docx").click();return}
   const it={id:uid("irt"),client,date,ref,created:Date.now(),tech:techCode(PROF)};INTERS.push(it);saveI();if(!cliGet(client))cliSet(client,{});
-  const meta={client,date:fr(date)};
+  const meta={client,date:fr(date),d0:date,d1:date};seedInfo(it);
   try{if(src==="prev"){const n=await fromBase(it,meta);if(!n)window.__thr.open(it.id,meta,true);else toast(n+" équipements repris du "+fr(cliGet(client).last.date))}
     else if(src==="docx"){const n=await window.__thr.importDocx(it.id,meta,NVF);if(!n){toast("Aucun équipement trouvé dans ce rapport : IRLOG vierge.");window.__thr.open(it.id,meta,true)}else{toast(n+" équipements repris du rapport");if(!window.__thr.isOpen())window.__thr.open(it.id,meta,false)}}
     else window.__thr.open(it.id,meta,true)}catch(e){console.error(e);toast("Erreur : "+e.message);window.__thr.open(it.id,meta,true)}
@@ -1851,7 +1889,7 @@ async function fromBase(it,meta){const c=cliGet(it.client);if(!c||!c.last||!Arra
 const b2d=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 async function d2b(d){return(await fetch(d)).blob()}
 function countDefs(o){let n=0,d=0;(o&&o.zones||[]).forEach(z=>(z.rows||[]).forEach(r=>{n++;if(r.st==="D")d+=Array.isArray(r.defs)?r.defs.filter(x=>x&&x.n).length||1:1}));return{n,d}}
-const strip=zs=>JSON.parse(JSON.stringify(zs||[]),(k,v)=>k==="notePh"?undefined:v);
+const strip=zs=>JSON.parse(JSON.stringify(zs||[]),(k,v)=>k==="notePh"||k==="ir"?undefined:v);
 function learn(it,o,info,tech){/* ce qu'on garde du client pour la prochaine fois */const k=up(it.client);if(!o||!Array.isArray(o.zones)||!o.zones.length)return;
   const c=CLI[k]||(CLI[k]={f:{}});const t=Date.now();if(info){if(info.adresse)cliSet(k,{adresse:info.adresse},t);if(info.interloc)cliSet(k,{interloc:info.interloc},t)}
   if(!c.last||String(it.date)>=String(c.last.date||"")){const cd=countDefs(o);c.last={date:it.date,tech:tech||techName(PROF),ref:it.ref||"",zones:strip(o.zones),oldF:o.oldF||{},nosec:!!o.nosec,info:info?{adresse:info.adresse||"",interloc:info.interloc||"",refcli:info.refcli||"",activite:info.activite||""}:null,n:cd.n,d:cd.d,maj:t}}
@@ -1866,7 +1904,7 @@ async function exportInter(it){const o=thrData(it.id);if(!o||!countDefs(o).n){to
   const v=await dlg(`<h3>Export prêt ✓</h3><p><b>${esc(name)}</b>${ids.length?` · ${ids.length-miss} photo${ids.length-miss>1?"s":""}`:""}</p><p>La base du client est à jour (équipements, défauts, contact). Une fois le fichier bien reçu dans Teams ou COMPANION, tu peux alléger le téléphone.</p>`,[["Alléger maintenant","purge","irt-del"],["Garder pour l'instant",null]]);
   if(v==="purge"){await purge(it);toast("Inter retirée, base client gardée");drawHome()}}
 /* partage (Teams, mail…) ou enregistrement du fichier */
-async function give(blob,name,title){const f=new File([blob],name,{type:"application/json"});
+async function give(blob,name,title){const f=new File([blob],name,{type:blob.type||(/\.docx$/i.test(name)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json")});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return true}catch(e){if(e&&e.name==="AbortError"){const v=await dlg(`<h3>Partage annulé</h3><p>Veux-tu enregistrer le fichier sur le téléphone à la place ?</p>`,[["Enregistrer le fichier","dl","irt-pri"],["Annuler",null]]);if(v!=="dl")return false}}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Fichier enregistré : "+name,5000);return true}
 
@@ -2661,7 +2699,7 @@ async function buildRapport(tpl,info){const cli=String(CTX&&CTX.meta&&CTX.meta.c
   const {L,N}=recapList(),c=counts(),v=k=>String(info[k]||"").trim()||MISS;const first=!String(info.dateprec||"").trim()||/premier/i.test(info.dateprec);
   const site=(()=>{const m=String(info.adresse||"").match(/\d{5}\s+([^,]+)$/);return m?m[1].trim().toUpperCase():(String(info.adresse||"").split(",").pop().trim().toUpperCase()||MISS)})();
   const now=new Date(),P={CLIENT:cli||MISS,DATE:dLong(date)||MISS,REFCLI:v("refcli"),REFDV:v("refdv"),ADRESSE:v("adresse"),ACTIVITE:v("activite"),DATEPREC:first?"":v("dateprec"),CK1:first?"1":"0",CK2:first?"0":"1",CK3:first?"0":"1",CK4:"0",INTERLOC:v("interloc"),ACCOMP:v("accomp"),LISTEPAR:v("listepar"),
-    BATIMENTS:NOSEC?MISS:(Z.map(z=>z.name).filter(Boolean).join(", ")||MISS),NB:String(c.n),NB1:String(c.p1),NB2:String(c.p2),NB3:String(c.p3),SITE:site,AVIS:v("avis"),CONCLUSION:v("avis"),DATEREDAC:String(now.getDate()).padStart(2,"0")+"/"+String(now.getMonth()+1).padStart(2,"0")+"/"+now.getFullYear()};
+    BATIMENTS:NOSEC?MISS:(Z.map(z=>z.name).filter(Boolean).join(", ")||MISS),NB:String(c.n),NB1:String(c.p1),NB2:String(c.p2),NB3:String(c.p3),SITE:site,AVIS:v("avis"),CONCLUSION:v("avis"),OPNOM:(window.__irtOp&&__irtOp().nom)||MISS,CAMSN:(window.__irtOp&&__irtOp().camsn)||MISS,CAMTYPE:(window.__irtOp&&__irtOp().camtype)||"THERMACAM T540",DATEREDAC:String(now.getDate()).padStart(2,"0")+"/"+String(now.getMonth()+1).padStart(2,"0")+"/"+now.getFullYear()};
   let doc=await unzipEntry(tpl,"word/document.xml");P.DATEUP=P.DATE===MISS?MISS:P.DATE.toUpperCase();
   doc=doc.replace(/<w:txbxContent>[\s\S]*?<\/w:txbxContent>/g,m=>m.replace(/\{\{DATE\}\}/g,"{{DATEUP}}"));
   /* « Avis et améliorations proposés » + texte + cadre signature/cachet : jamais coupés entre deux pages (tout passe à la page suivante si besoin) */
@@ -2698,7 +2736,7 @@ async function buildRapport(tpl,info){const cli=String(CTX&&CTX.meta&&CTX.meta.c
   doc=fill(doc,P);{const NL=[];Z.forEach(z=>(z.rows||[]).forEach(r=>{if((r.st||"R")!=="NC")return;const parts=[];[NOSEC?"":z.name,r.des].forEach(v=>{v=String(v||"").trim();if(v&&!parts.includes(v))parts.push(v)});const eq=[empW(r),r.rep].filter(Boolean).join(" ").trim();if(eq&&!parts.includes(eq))parts.push(eq);NL.push(parts.join(" – ")+(String(r.motif||"").trim()?" : "+String(r.motif).trim():""))}));doc=addNC(doc,NL)}const hd={};for(const h of["word/header1.xml","word/header2.xml"]){try{hd[h]=fill(await unzipEntry(tpl,h),P)}catch(e){}}
   let did=9000;doc=doc.replace(/<w:t(?: [^>]*)?>@@IMG:(\w+):(\d+):(\d+)@@<\/w:t>/g,(m,id,cx,cy)=>{did++;return `<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${did}" name="IR${did}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${did}" name="IR${did}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`});
   const extra={};if(IMGS.length){let rel=await unzipEntry(tpl,"word/_rels/document.xml.rels");rel=rel.replace("</Relationships>",IMGS.map(i=>`<Relationship Id="${i.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${i.name}"/>`).join("")+"</Relationships>");extra["word/_rels/document.xml.rels"]=rel;IMGS.forEach(i=>extra["word/"+i.name]=i.data)}
-  return zipReplace(tpl,Object.assign({"word/document.xml":doc},hd,extra))}
+  const IRTM=window.__irtMedia?await window.__irtMedia():{};return zipReplace(tpl,Object.assign({"word/document.xml":doc},hd,extra,IRTM))}
 function zipReplace(buf,rep){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error("zip");
   const n0=dv.getUint16(e+10,true);let n=n0;let p=dv.getUint32(e+16,true);const td=new TextDecoder(),enc=new TextEncoder(),parts=[],cen=[],seen={};let off=0;
   for(let k=0;k<n0;k++){const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),cs=dv.getUint32(p+20,true),nb=u.subarray(p+46,p+46+nl),nm=td.decode(nb),ce=u.slice(p,p+46+nl+xl+cl);p+=46+nl+xl+cl;
