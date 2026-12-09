@@ -1646,6 +1646,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #cam-shot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#F2B705;box-shadow:0 0 0 3px rgba(0,0,0,.4)}#cam-shot:active{transform:scale(.92)}#cam-shot:disabled{opacity:.5}
 .it-cam-err{position:absolute;left:16px;right:16px;top:40%;color:#fff;text-align:center;font:15px/1.5 var(--body);margin:0}
 .it-flash{animation:itflash .25s}@keyframes itflash{from{opacity:.2}to{opacity:1}}
+.it-tabs{margin:0 0 4px;position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:15;background:var(--bg);padding:4px 0}
+#pl-today{scroll-margin-top:140px}
+.it-pl{display:flex;flex-direction:column;gap:6px}
+.it-plm{margin:14px 0 2px;font:700 18px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.it-pld{margin:8px 0 2px;font:700 14px var(--display);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.it-pld.tdy{color:var(--ink)}.it-pld .irt-tag{font-size:11px}
+.it-pli{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink);text-align:left;width:100%;font:15px var(--body)}
+.it-pli b{flex:1;min-width:0;font:700 16px var(--display);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it-pli small{color:var(--muted);font-size:12px;white-space:nowrap}
+.it-pli.past{opacity:.6}
+.it-cf{display:flex;flex-direction:column;gap:12px}
+.it-cfb{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.it-cfb h3{margin:0;font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.it-cfb a{color:var(--accent);text-decoration:none;font-weight:600}.it-cfr{display:flex;flex-direction:column;gap:2px}.it-cfr small{color:var(--muted)}
+.it-cfn{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:14px}.it-cfn.imp{border-color:var(--red)}.it-cfn small{display:block;color:var(--muted);font-size:12px}
+.it-cfi{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;color:var(--ink);font:14px var(--body);width:100%;text-align:left}
 </style>
 </head><body>
 <header class="irt-hd">
@@ -1663,6 +1678,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <p class="it-syncline" id="it-syncline" hidden></p>
 <main class="irt-main">
   <!-- ACCUEIL -->
+  <nav class="tabs it-tabs" id="it-tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" type="button" data-t="home" aria-selected="true">Inter</button>
+    <button class="tab" role="tab" type="button" data-t="plan" aria-selected="false">Planning</button>
+    <button class="tab" role="tab" type="button" data-t="clients" aria-selected="false">Clients</button>
+  </nav>
   <section id="v-home" hidden>
     <h2 class="irt-h">Aujourd'hui</h2>
     <ul class="irt-list" id="h-today"></ul>
@@ -1672,6 +1692,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <h2 class="irt-h it-sub" id="h-past-t" hidden>Passées</h2>
     <ul class="irt-list" id="h-past"></ul>
     <p class="irt-off" id="h-off"></p>
+  </section>
+  <!-- PLANNING -->
+  <section id="v-plan" hidden>
+    <p class="irt-empty" id="pl-none" hidden>Pas encore de planning sur ce téléphone. Appuie sur <b>⟳</b>.</p>
+    <div id="pl-list" class="it-pl"></div>
+  </section>
+  <!-- CLIENTS -->
+  <section id="v-clients" hidden>
+    <input type="search" class="irt-q" id="cl-q" placeholder="Rechercher un client" autocomplete="off">
+    <ul class="irt-list" id="cl-list"></ul>
+  </section>
+  <!-- FICHE CLIENT -->
+  <section id="v-client" hidden>
+    <div class="it-ihead"><b id="cf-name"></b><span id="cf-sub"></span></div>
+    <div id="cf-body" class="it-cf"></div>
   </section>
   <!-- PROFIL -->
   <section id="v-profil" hidden>
@@ -1902,7 +1937,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : synchronise pour libérer de la place.");return false}}};
-const VER="1.1";
+const VER="1.2";
 /* Google : projet DV Terrain */
 const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu"};
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
@@ -1930,20 +1965,21 @@ async function shrink(file){try{const bm=await createImageBitmap(file,{imageOrie
     c.getContext("2d").drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));c.width=c.height=0;return b||file}catch(e){return file}}
 
 /* ---------- données ---------- */
-let PROF=LS.get("irti_prof",null),INT=LS.get("irti_inters",[]),ENT=LS.get("irti_entries",[]),RAP=LS.get("irti_rappels",[]),FICHE=LS.get("irti_fiche",null),SYNC=LS.get("irti_sync",{});
+let BASE=LS.get("irti_base",null),PROF=LS.get("irti_prof",null),INT=LS.get("irti_inters",[]),ENT=LS.get("irti_entries",[]),RAP=LS.get("irti_rappels",[]),FICHE=LS.get("irti_fiche",null),SYNC=LS.get("irti_sync",{});
 const saveI=()=>LS.set("irti_inters",INT),saveE=()=>LS.set("irti_entries",ENT),saveR=()=>LS.set("irti_rappels",RAP);
 const techName=()=>PROF?(String(PROF.prenom||"").trim()+" "+up(PROF.nom)).trim():"";
 const daysOf=it=>Array.isArray(it.jours)&&it.jours.length?it.jours:[it.date].filter(Boolean);
 const onDay=(it,d)=>daysOf(it).includes(d);
-const clients=()=>[...new Set(INT.map(i=>i.client).concat(ENT.map(e=>e.client)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+const clients=()=>[...new Set(INT.map(i=>i.client).concat(ENT.map(e=>e.client)).concat((BASE&&BASE.clients||[]).map(c=>c.nom)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
 const pending=()=>ENT.filter(e=>!e.sent).length+RAP.filter(r=>!r.sent).length+bons().filter(b=>!sentBons().includes(b.ref||b.createdAt)).length;
 function bons(){try{return(window.__bons&&window.__bons.all())||[]}catch(e){return[]}}
 const sentBons=()=>LS.get("irti_bons_sent",[]);
 
 /* ---------- navigation ---------- */
-const VIEWS=["home","profil","new","aide","inter","rappel"];let CUR="home",CUR_IT=null;const STACK=[];
+const VIEWS=["home","plan","clients","client","profil","new","aide","inter","rappel"];let CUR="home",CUR_IT=null;const STACK=[];
 function show(v,push){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);if(push&&CUR!==v){STACK.push(CUR);try{history.pushState({v},"")}catch(e){}}CUR=v;$("it-menu").hidden=true;$("it-home-b").hidden=v==="home"||(!PROF&&v==="profil");
-  ({home:drawHome,profil:drawProf,new:drawNew,inter:drawInter}[v]||(()=>{}))();window.scrollTo(0,0)}
+  $("it-tabs").hidden=!["home","plan","clients"].includes(v);document.querySelectorAll("#it-tabs .tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.t===v)));$("it-home-b").hidden=["home","plan","clients"].includes(v)||(!PROF&&v==="profil");
+  ({home:drawHome,plan:drawPlan,clients:drawClients,client:drawClient,profil:drawProf,new:drawNew,inter:drawInter}[v]||(()=>{}))();window.scrollTo(0,0)}
 function back(){if(!$("camv").hidden){camStop();return}if(!$("pv").hidden){$("pv").hidden=true;return}if(!$("sheet").hidden){closeSheet();return}if($("p-fin")&&!$("p-fin").hidden){closeFin();return}
   if(!PROF){show("profil");return}const p=STACK.pop()||"home";show(p)}
 try{history.replaceState({v:"home"},"")}catch(e){}
@@ -1977,6 +2013,48 @@ function drawHome(){const t=today();const sorted=INT.slice().sort((a,b)=>String(
   $("h-none").hidden=!!A.length;$("h-next-t").hidden=!N.length;$("h-past-t").hidden=!P.length;
   $("h-off").textContent=(SYNC.at?"Dernière synchro : "+new Date(SYNC.at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})+(FICHE&&FICHE.gen?" · fiche COMPANION du "+new Date(FICHE.gen).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""):"Jamais synchronisé")+" · v"+VER;head()}
 
+/* ---------- onglets ---------- */
+document.querySelectorAll("#it-tabs .tab").forEach(t=>t.onclick=()=>{STACK.length=0;show(t.dataset.t)});
+const ACT_SHORT=a=>a||"";
+const cliOf=n=>BASE&&Array.isArray(BASE.clients)?BASE.clients.find(c=>NK(c.nom)===NK(n)):null;
+/* une inter du planning qui n'est pas encore sur le téléphone : on la crée à partir de la base */
+function ensureInter(p){let it=INT.find(i=>i.id===p.id);if(it)return it;const c=cliOf(p.client)||{};
+  it={id:p.id,client:up(p.client),act:p.act,jours:p.jours,ref:p.ref||"",adresse:c.adresse||"",contact:c.contact||{},rappels:c.rappels||[],dernierRapport:c.dernierRapport||null,statut:p.statut||"",src:"companion"};INT.push(it);saveI();return it}
+/* ---------- planning ---------- */
+function drawPlan(){const L=$("pl-list");L.textContent="";const t=today();const map=new Map();
+  (BASE&&BASE.planning||[]).forEach(p=>map.set(p.id,p));INT.forEach(i=>{if(!map.has(i.id))map.set(i.id,{id:i.id,client:i.client,act:i.act,jours:daysOf(i),ref:i.ref,statut:i.statut})});
+  const start=(()=>{const d=new Date();d.setDate(d.getDate()-7);return iso(d)})();const byDay={};
+  map.forEach(p=>(p.jours||[]).forEach(d=>{if(d>=start)(byDay[d]=byDay[d]||[]).push(p)}));
+  const ds=Object.keys(byDay).sort();$("pl-none").hidden=!!ds.length;let mo="";
+  ds.forEach(d=>{const m=d.slice(0,7);if(m!==mo){mo=m;const h=document.createElement("div");h.className="it-plm";h.textContent=MOIS[+d.slice(5,7)-1]+" "+d.slice(0,4);L.appendChild(h)}
+    const h=document.createElement("div");h.className="it-pld"+(d===t?" tdy":"");h.innerHTML=esc(frLong(d))+(d===t?' <span class="irt-tag cur">Aujourd\'hui</span>':"");if(d===t)h.id="pl-today";L.appendChild(h);
+    byDay[d].sort((a,b)=>a.client.localeCompare(b.client)).forEach(p=>{const b=document.createElement("button");b.type="button";b.className="it-pli"+(d<t?" past":"");const n=(p.jours||[]).length,k=(p.jours||[]).indexOf(d)+1;
+      b.innerHTML=`<span class="it-act">${esc(ACT_SHORT(p.act))}</span><b>${esc(p.client)}</b><small>${[n>1?"J"+k+"/"+n:"",p.ref?"DV "+esc(p.ref):""].filter(Boolean).join(" · ")}</small>`;
+      b.onclick=()=>{ensureInter(p);openInter(p.id)};L.appendChild(b)})});
+  const td=$("pl-today");if(td)setTimeout(()=>td.scrollIntoView({block:"start"}),30)}
+/* ---------- clients ---------- */
+function drawClients(){const q=NK($("cl-q").value),ul=$("cl-list");ul.textContent="";const names=new Set((BASE&&BASE.clients||[]).map(c=>c.nom));INT.forEach(i=>names.add(i.client));
+  const L=[...names].filter(n=>!q||NK(n).includes(q)).sort((a,b)=>a.localeCompare(b,"fr"));
+  if(!L.length){ul.innerHTML=`<li class="irt-empty">${q?"Aucun client trouvé":"Pas encore de clients sur ce téléphone. Appuie sur ⟳."}</li>`;return}
+  L.slice(0,300).forEach(n=>{const c=cliOf(n)||{},li=document.createElement("li");li.className="irt-cli";li.tabIndex=0;li.setAttribute("role","button");const ct=c.contact||{};
+    li.innerHTML=`<b>${esc(n)}</b><small>${esc([ct.nom?(ct.civ?ct.civ+" ":"")+ct.nom:"",c.adresse?c.adresse.split(",").pop().trim():""].filter(Boolean).join("<br>")).replace(/&lt;br&gt;/g,"<br>")}</small>`;
+    li.onclick=()=>{CUR_CLI=n;show("client",true)};ul.appendChild(li)})}
+$("cl-q").oninput=drawClients;
+let CUR_CLI=null;
+const telA=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,""))}">${esc(t)}</a>`:"",mailA=m=>m?`<a href="mailto:${esc(m)}">${esc(m)}</a>`:"";
+function drawClient(){const n=CUR_CLI,c=cliOf(n)||{nom:n},B=$("cf-body");$("cf-name").textContent=n;const ct=c.contact||{};$("cf-sub").textContent=c.adresse||"";B.innerHTML="";
+  const box=(t,html)=>{const d=document.createElement("div");d.className="it-cfb";d.innerHTML=`<h3>${t}</h3>`+html;B.appendChild(d);return d};
+  if(c.adresse)box("Adresse",`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">${esc(c.adresse)} ›</a>`);
+  const cts=[ct].concat(c.contacts||[]).filter(x=>x&&(x.nom||x.tel||x.mail));
+  if(cts.length)box("Contacts",cts.map(x=>`<div class="it-cfr"><b>${esc([x.civ,x.nom].filter(Boolean).join(" "))}</b>${x.tel?"<small>"+telA(x.tel)+"</small>":""}${x.mail?"<small>"+mailA(x.mail)+"</small>":""}</div>`).join(""));
+  if(c.commercial)box("Commercial DV",`<div class="it-cfr"><b>${esc(c.commercial.nom)}</b>${c.commercial.tel?"<small>"+telA(c.commercial.tel)+"</small>":""}${c.commercial.mail?"<small>"+mailA(c.commercial.mail)+"</small>":""}</div>`);
+  const rl=(c.rappels||[]).filter(r=>!RAP.some(x=>x.ref===r.id&&x.fait)).map(r=>r.texte).concat(RAP.filter(r=>!r.ref&&NK(r.client)===NK(n)&&!r.fait).map(r=>r.texte));
+  const rb=box("📌 Rappels",rl.length?rl.map(t=>`<div>${esc(t)}</div>`).join(""):'<small style="color:var(--muted)">Aucun rappel en cours.</small>');
+  const ab=document.createElement("button");ab.type="button";ab.className="irt-btn";ab.textContent="＋ Ajouter un rappel";ab.onclick=()=>{$("rp-client").value=n;$("rp-txt").value="";show("rappel",true)};rb.appendChild(ab);
+  const P=c.dernierRapport;if(P&&Array.isArray(P.pts)){const C={r:"#E0533F",v:"#D85BD8",o:"#F2A51E",g:"#3fae6c"};box("Dernier rapport · "+esc(frD(P.date)),P.pts.length?P.pts.map(x=>`<div class="dr-i"><i class="dr-dot" style="background:${C[x.u]||C.g}"></i><div><b>${esc(x.m)}</b>${x.o?`<span>${esc(x.o)}</span>`:""}${x.a?`<em>→ ${esc(x.a)}</em>`:""}</div></div>`).join(""):'<small style="color:var(--muted)">Aucun point relevé.</small>')}
+  const I=(c.inters||[]);if(I.length){const ib=box("Interventions","");I.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="it-cfi";b.innerHTML=`<span><span class="it-act">${esc(x.act)}</span> ${esc((x.jours||[]).map(frD).join(" + "))}</span><small>${x.ref?"DV "+esc(x.ref):""}</small>`;b.onclick=()=>{ensureInter(Object.assign({client:n},x));openInter(x.id)};ib.appendChild(b)})}
+  const N=c.notes||[];if(N.length)box("Notes des dernières inters",N.map(x=>`<div class="it-cfn${x.imp?" imp":""}"><small>${esc(frD(x.d))} · ${esc(x.act)}${x.repere?" · "+esc(x.repere):""}</small>${esc(x.texte)}${(x.tags||[]).length?" · "+esc(x.tags.join(" ")):""}</div>`).join(""));
+  if(!B.children.length)B.innerHTML='<p class="irt-muted">Pas d\'informations sur ce client pour l\'instant.</p>'}
 /* ---------- nouvelle inter hors planning ---------- */
 function drawNew(){$("nw-client").value="";$("nw-ref").value="";$("nw-date").value=today();$("nw-err").textContent="";$("nw-act").innerHTML=ACTS.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");dlCl()}
 function dlCl(){$("nw-cl").innerHTML=clients().map(c=>`<option value="${esc(c)}">`).join("")}
@@ -2106,18 +2184,20 @@ const Q=s=>encodeURIComponent(s);
 /* ---------- synchronisation ---------- */
 function line(t,k){const e=$("it-syncline");e.textContent=t;e.className="it-syncline"+(k?" "+k:"");e.hidden=!t}
 let BUSY=false;
-$("it-sync").onclick=async()=>{if(BUSY)return;if(!PROF){show("profil");return}if(!navigator.onLine){line("Pas de réseau : la synchro se fera plus tard. Tout reste sur le téléphone.","bad");return}
+$("it-sync").onclick=async()=>{const V0=CUR;if(BUSY)return;if(!PROF){show("profil");return}if(!navigator.onLine){line("Pas de réseau : la synchro se fera plus tard. Tout reste sur le téléphone.","bad");return}
   BUSY=true;$("it-sync").classList.add("busy");let got=0,sentN=0;
   try{line("Connexion à Google…");await token();
     line("Récupération du planning…");got=await pull();
     line("Envoi des photos et notes…");sentN=await push(t=>line(t));
     SYNC.at=Date.now();LS.set("irti_sync",SYNC);line(`Synchro faite ✓ · ${got} inter${got>1?"s":""} reçue${got>1?"s":""}${sentN?" · "+sentN+" élément"+(sentN>1?"s":"")+" envoyé"+(sentN>1?"s":""):""}`,"ok");setTimeout(()=>{if($("it-syncline").classList.contains("ok"))line("")},6000)}
   catch(e){console.error(e);line("Synchro interrompue : "+e.message,"bad")}
-  finally{BUSY=false;$("it-sync").classList.remove("busy");if(CUR==="home")drawHome();else if(CUR==="inter")drawInter();head()}};
+  finally{BUSY=false;$("it-sync").classList.remove("busy");if(VIEWS.includes(CUR)&&!["rappel","profil","new"].includes(CUR))show(CUR);head()}};
 async function pull(){const r=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in parents and name contains 'fiche-terrain-' and trashed=false`)}&orderBy=${Q("modifiedTime desc")}&pageSize=1&fields=${Q("files(id,name,modifiedTime)")}`);
   const f=(await r.json()).files||[];if(!f.length)throw new Error("aucune fiche terrain sur le Drive pour l'instant (elle est déposée chaque matin)");
   const j=await (await gapi(`drive/v3/files/${f[0].id}?alt=media`)).json();if(!j||!Array.isArray(j.inters))throw new Error("fiche terrain illisible");
   FICHE={gen:j.gen||j.deposeLe||f[0].modifiedTime,from:j.from,to:j.to,name:f[0].name};LS.set("irti_fiche",FICHE);
+  try{const rb=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in parents and name contains 'base-terrain-' and trashed=false`)}&orderBy=${Q("modifiedTime desc")}&pageSize=1&fields=${Q("files(id,name,modifiedTime)")}`);const bf=(await rb.json()).files||[];
+    if(bf.length&&(!BASE||BASE.file!==bf[0].id)){const bj=await (await gapi(`drive/v3/files/${bf[0].id}?alt=media`)).json();if(bj&&Array.isArray(bj.clients)){bj.file=bf[0].id;BASE=bj;LS.set("irti_base",bj)}}}catch(e){console.warn("base",e)}
   j.inters.forEach(x=>{const cur=INT.find(i=>i.id===x.id);const d={id:x.id,client:up(x.client),act:x.act,jours:x.jours,ref:x.ref,adresse:x.adresse,contact:x.contact||{},rappels:x.rappels||[],dernierRapport:x.dernierRapport||null,statut:x.statut,src:"companion"};
     if(cur)Object.assign(cur,d);else INT.push(d)});
   /* inters de COMPANION disparues de la fiche (déplacées ou supprimées) : retirées si rien n'a été saisi dessus */
