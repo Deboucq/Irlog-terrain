@@ -315,7 +315,7 @@ body.nsh-on{overflow:hidden}
 .cf-item{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:700 18px var(--display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;text-align:left}
 .cf-item svg{width:24px;height:24px;color:var(--muted);flex:none}
 .cf-item::after{content:"›";margin-left:auto;color:var(--muted);font-size:24px}
-.top-row{display:grid;grid-template-columns:56px 48px 1fr;gap:8px}
+.top-row{display:grid;grid-template-columns:56px 48px 48px 1fr;gap:8px}.conf-btn.terr-btn{position:relative;width:48px;color:#D9A400}.terr-btn svg{width:24px;height:24px}.terr-btn.busy svg{animation:spin 1s linear infinite}.terr-n{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#D9342B;color:#fff;font:800 11px/18px var(--body);text-align:center;padding:0 4px}.terr-n[hidden]{display:none}
 .conf-btn.sync-btn{width:48px}
 .sync-btn{position:relative}
 .sync-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--a-equi);font:800 10px var(--body);pointer-events:none}
@@ -1637,6 +1637,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #p-fin{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 30px max(12px,env(safe-area-inset-left,0px))}
 #fi-askVal,#fi-valBox,label:has(#fi-s-auto){display:none!important}
 .irt-main select{font:16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.it-gals{display:flex;justify-content:center;gap:6px;color:var(--muted);margin-top:-6px}.it-gals .it-gal{margin:0}
+.it-cam{position:fixed;inset:0;z-index:75;background:#000;display:flex;align-items:center;justify-content:center}
+.it-cam video{width:100%;height:100%;object-fit:contain}
+.it-cam-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;font:600 13px var(--body)}
+.it-cam-top button{width:46px;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px}.it-cam-top button.on{background:#F2B705;color:#111}
+.it-cam-bot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+#cam-shot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#F2B705;box-shadow:0 0 0 3px rgba(0,0,0,.4)}#cam-shot:active{transform:scale(.92)}#cam-shot:disabled{opacity:.5}
+.it-cam-err{position:absolute;left:16px;right:16px;top:40%;color:#fff;text-align:center;font:15px/1.5 var(--body);margin:0}
+.it-flash{animation:itflash .25s}@keyframes itflash{from{opacity:.2}to{opacity:1}}
 </style>
 </head><body>
 <header class="irt-hd">
@@ -1702,17 +1711,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="it-ihead"><b id="i-client"></b><span id="i-meta"></span></div>
     <button type="button" class="fin-bar" id="fin-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3 0 4-6 6-6s1 5 3 5 2-3 4-3 2 2 5 2"/><path d="M3 21h18"/></svg><span>Fin d'inter</span><i aria-hidden="true">›</i></button>
     <section class="rp-today" id="rp-today" hidden aria-label="Rappels pour ce client"></section>
-    <label class="shoot" id="shoot" for="cam">
+    <button type="button" class="shoot" id="shoot">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
       Prendre une photo
-    </label>
+    </button>
     <div class="shoot-duo">
       <button class="shoot shoot2" id="take-note" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/></svg><span>Note</span></button>
       <button class="shoot shoot2" id="add-rappel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Rappel</span></button>
     </div>
     <input type="file" id="cam" class="vh" accept="image/*" capture="environment">
     <input type="file" id="gal" class="vh" accept="image/*" multiple>
-    <button type="button" class="it-gal" id="it-gal">ou choisir dans la galerie</button>
+    <div class="it-gals"><button type="button" class="it-gal" id="it-gal">galerie</button><span>·</span><button type="button" class="it-gal" id="it-nat">appareil photo du téléphone</button></div>
     <section class="pi-box" id="pi-box" hidden><button type="button" class="pi-h" id="pi-h" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg><span>Points importants de l'intervention</span><span class="pi-c" id="pi-c">0</span><span class="pi-ar" aria-hidden="true">▾</span></button><div id="pi-list" hidden></div></section>
     <section class="dr-box dr-tab" id="dr-box" hidden><button type="button" class="dr-h" id="dr-h" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Dernier rapport</span><small id="dr-d"></small><span class="dr-c" id="dr-c"></span><span class="dr-ar" aria-hidden="true">▾</span></button><div id="dr-list" hidden></div></section>
     <div class="label it-hl">Historique de l'intervention :</div>
@@ -1752,6 +1761,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div>
 <div class="irt-dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="irt-dlg-b" id="dlg-b"></div></div>
 <div class="irt-toast" id="toast" hidden></div>
+<div class="it-cam" id="camv" hidden role="dialog" aria-modal="true" aria-label="Appareil photo">
+  <video id="cam-v" playsinline muted autoplay></video>
+  <div class="it-cam-top"><button type="button" id="cam-x" aria-label="Fermer">×</button><span id="cam-info"></span><button type="button" id="cam-t" aria-label="Lampe" hidden>⚡</button></div>
+  <div class="it-cam-bot"><button type="button" id="cam-shot" aria-label="Prendre la photo"></button></div>
+  <p class="it-cam-err" id="cam-err" hidden></p>
+</div>
 <div class="it-pv" id="pv" hidden><img id="pv-img" alt=""><button type="button" id="pv-x" aria-label="Fermer">×</button></div>
 
 <div class="panel" id="p-fin" aria-label="Fin d'intervention" hidden>
@@ -1887,7 +1902,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : synchronise pour libérer de la place.");return false}}};
-const VER="1.0";
+const VER="1.1";
 /* Google : projet DV Terrain */
 const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu"};
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
@@ -1929,10 +1944,10 @@ const sentBons=()=>LS.get("irti_bons_sent",[]);
 const VIEWS=["home","profil","new","aide","inter","rappel"];let CUR="home",CUR_IT=null;const STACK=[];
 function show(v,push){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);if(push&&CUR!==v){STACK.push(CUR);try{history.pushState({v},"")}catch(e){}}CUR=v;$("it-menu").hidden=true;$("it-home-b").hidden=v==="home"||(!PROF&&v==="profil");
   ({home:drawHome,profil:drawProf,new:drawNew,inter:drawInter}[v]||(()=>{}))();window.scrollTo(0,0)}
-function back(){if(!$("pv").hidden){$("pv").hidden=true;return}if(!$("sheet").hidden){closeSheet();return}if($("p-fin")&&!$("p-fin").hidden){closeFin();return}
+function back(){if(!$("camv").hidden){camStop();return}if(!$("pv").hidden){$("pv").hidden=true;return}if(!$("sheet").hidden){closeSheet();return}if($("p-fin")&&!$("p-fin").hidden){closeFin();return}
   if(!PROF){show("profil");return}const p=STACK.pop()||"home";show(p)}
 try{history.replaceState({v:"home"},"")}catch(e){}
-window.addEventListener("popstate",()=>{back();if(CUR!=="home"||!$("sheet").hidden)try{history.pushState({v:CUR},"")}catch(e){}});
+window.addEventListener("popstate",()=>{const wasOverlay=!$("camv").hidden||!$("sheet").hidden||!$("pv").hidden||($("p-fin")&&!$("p-fin").hidden);back();if(!wasOverlay&&CUR!=="home")try{history.pushState({v:CUR},"")}catch(e){}});
 $("it-home-b").onclick=()=>{STACK.length=0;if(!$("sheet").hidden)closeSheet();if(!$("p-fin").hidden)closeFin();show("home")};
 $("it-menu-b").onclick=()=>{const m=$("it-menu");m.hidden=!m.hidden;$("it-menu-b").setAttribute("aria-expanded",String(!m.hidden))};
 document.addEventListener("click",e=>{if(!$("it-menu").hidden&&!e.target.closest(".irt-menu,#it-menu-b"))$("it-menu").hidden=true});
@@ -2029,6 +2044,25 @@ async function onPhoto(f){if(!f)return;toast("Préparation de la photo…",1500)
 $("cam").onchange=async()=>{const f=$("cam").files[0];$("cam").value="";await onPhoto(f)};
 $("gal").onchange=async()=>{const fs=[...$("gal").files];$("gal").value="";if(fs.length)await onPhoto(fs[0]);if(fs.length>1)toast("Une photo à la fois : choisis les suivantes après.")};
 $("it-gal").onclick=()=>$("gal").click();
+$("it-nat").onclick=()=>$("cam").click();
+/* ---------- appareil photo intégré : pas d'appli Appareil photo, donc Android ne ferme pas la page ---------- */
+const CAM={s:null,ic:null,torch:false};
+async function camOpen(){const v=$("cam-v");$("toast").hidden=true;$("cam-err").hidden=true;$("camv").hidden=false;$("cam-shot").disabled=true;try{history.pushState({v:"cam"},"")}catch(e){}
+  try{CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}});v.srcObject=CAM.s;await v.play().catch(()=>{});
+    const tr=CAM.s.getVideoTracks()[0];try{CAM.ic=window.ImageCapture?new ImageCapture(tr):null}catch(e){CAM.ic=null}
+    const caps=tr.getCapabilities?tr.getCapabilities():{};$("cam-t").hidden=!caps.torch;$("cam-t").classList.remove("on");CAM.torch=false;
+    const st=tr.getSettings?tr.getSettings():{};$("cam-info").textContent=(st.width&&st.height)?st.width+"×"+st.height:"";$("cam-shot").disabled=false}
+  catch(e){$("cam-err").innerHTML=(e&&e.name==="NotAllowedError"?"Accès à la caméra refusé.<br>Autorise-le dans les réglages du site (cadenas dans la barre d'adresse).":"Caméra indisponible ("+esc(e&&e.name||"erreur")+").")+'<br><br><button type="button" class="irt-btn" id="cam-fb">Utiliser l\'appareil photo du téléphone</button>';$("cam-err").hidden=false;
+    const fb=$("cam-fb");if(fb)fb.onclick=()=>{history.back();setTimeout(()=>$("cam").click(),150)}}}
+function camStop(){try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}CAM.s=null;CAM.ic=null;$("cam-v").srcObject=null;$("camv").hidden=true}
+$("cam-x").onclick=()=>history.back();
+$("cam-t").onclick=async()=>{try{const tr=CAM.s.getVideoTracks()[0];CAM.torch=!CAM.torch;await tr.applyConstraints({advanced:[{torch:CAM.torch}]});$("cam-t").classList.toggle("on",CAM.torch)}catch(e){}};
+$("cam-shot").onclick=async()=>{const v=$("cam-v");if(!CAM.s||!v.videoWidth)return;$("cam-shot").disabled=true;v.classList.remove("it-flash");void v.offsetWidth;v.classList.add("it-flash");let blob=null;
+  /* photo pleine résolution du capteur quand le navigateur le permet, sinon l'image de la vidéo */
+  if(CAM.ic&&CAM.ic.takePhoto){try{blob=await CAM.ic.takePhoto()}catch(e){blob=null}}
+  if(!blob){const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));c.width=c.height=0}
+  history.back();const b=await shrink(blob);setTimeout(()=>openSheet(null,{kind:"photo",blob:b,url:URL.createObjectURL(b)}),80)};
+$("shoot").onclick=()=>{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)camOpen();else $("cam").click()};
 $("take-note").onclick=()=>openSheet(null,{kind:"note"});
 $("pv-x").onclick=()=>history.back();
 
