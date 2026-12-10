@@ -1671,6 +1671,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <button type="button" class="irt-sync" id="it-sync" aria-label="Synchroniser avec COMPANION"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><i id="it-sync-n" hidden>0</i></button>
   <button type="button" class="irt-menu-b" id="it-menu-b" aria-label="Menu" aria-expanded="false" aria-controls="it-menu">☰</button>
   <nav class="irt-menu" id="it-menu" hidden>
+    <button type="button" data-go="others">Autres inters (à venir, passées)</button>
     <button type="button" data-go="profil">Profil technicien</button>
     <button type="button" data-go="new">Inter hors planning</button>
     <button type="button" data-go="aide">Aide</button>
@@ -1679,20 +1680,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <p class="it-syncline" id="it-syncline" hidden></p>
 <main class="irt-main">
   <!-- ACCUEIL -->
-  <nav class="tabs it-tabs" id="it-tabs" role="tablist" aria-label="Sections">
-    <button class="tab" role="tab" type="button" data-t="home" aria-selected="true">Inter</button>
-    <button class="tab" role="tab" type="button" data-t="plan" aria-selected="false">Planning</button>
-    <button class="tab" role="tab" type="button" data-t="clients" aria-selected="false">Clients</button>
-  </nav>
   <section id="v-home" hidden>
     <h2 class="irt-h">Aujourd'hui</h2>
     <ul class="irt-list" id="h-today"></ul>
     <p class="irt-empty" id="h-none" hidden>Aucune inter aujourd'hui. Appuie sur <b>⟳</b> pour récupérer ton planning depuis COMPANION.</p>
-    <h2 class="irt-h it-sub" id="h-next-t" hidden>À venir</h2>
+    <p class="irt-off" id="h-off"></p>
+  </section>
+  <!-- AUTRES INTERS -->
+  <section id="v-others" hidden>
+    <h2 class="irt-h" id="h-next-t" hidden>À venir</h2>
     <ul class="irt-list" id="h-next"></ul>
     <h2 class="irt-h it-sub" id="h-past-t" hidden>Passées</h2>
     <ul class="irt-list" id="h-past"></ul>
-    <p class="irt-off" id="h-off"></p>
+    <p class="irt-empty" id="h-onone" hidden>Aucune autre inter sur ce téléphone.</p>
   </section>
   <!-- PLANNING -->
   <section id="v-plan" hidden>
@@ -1938,7 +1938,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : synchronise pour libérer de la place.");return false}}};
-const VER="1.3";
+const VER="1.4";
 /* Google : projet DV Terrain */
 const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu"};
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
@@ -1977,10 +1977,10 @@ function bons(){try{return(window.__bons&&window.__bons.all())||[]}catch(e){retu
 const sentBons=()=>LS.get("irti_bons_sent",[]);
 
 /* ---------- navigation ---------- */
-const VIEWS=["home","plan","clients","client","profil","new","aide","inter","rappel"];let CUR="home",CUR_IT=null;const STACK=[];
+const VIEWS=["home","others","plan","clients","client","profil","new","aide","inter","rappel"];let CUR="home",CUR_IT=null;const STACK=[];
 function show(v,push){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);if(push&&CUR!==v){STACK.push(CUR);try{history.pushState({v},"")}catch(e){}}CUR=v;$("it-menu").hidden=true;$("it-home-b").hidden=v==="home"||(!PROF&&v==="profil");
-  $("it-tabs").hidden=!["home","plan","clients"].includes(v);document.querySelectorAll("#it-tabs .tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.t===v)));$("it-home-b").hidden=["home","plan","clients"].includes(v)||(!PROF&&v==="profil");
-  ({home:drawHome,plan:drawPlan,clients:drawClients,client:drawClient,profil:drawProf,new:drawNew,inter:drawInter}[v]||(()=>{}))();window.scrollTo(0,0)}
+  $("it-home-b").hidden=v==="home"||(!PROF&&v==="profil");
+  ({home:drawHome,others:drawHome,plan:drawPlan,clients:drawClients,client:drawClient,profil:drawProf,new:drawNew,inter:drawInter}[v]||(()=>{}))();window.scrollTo(0,0)}
 function back(){if(!$("camv").hidden){camStop();return}if(!$("pv").hidden){$("pv").hidden=true;return}if(!$("sheet").hidden){closeSheet();return}if($("p-fin")&&!$("p-fin").hidden){closeFin();return}
   if(!PROF){show("profil");return}const p=STACK.pop()||"home";show(p)}
 try{history.replaceState({v:"home"},"")}catch(e){}
@@ -1991,7 +1991,7 @@ document.addEventListener("click",e=>{if(!$("it-menu").hidden&&!e.target.closest
 $("it-menu").onclick=e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go,true)};
 
 /* dialogue maison */
-function dlg(html,btns){return new Promise(res=>{const b=$("dlg-b");b.innerHTML=html;const row=document.createElement("div");row.style.cssText="display:flex;flex-direction:column;gap:8px;margin-top:6px";
+function dlg(html,btns){return new Promise(res=>{$("toast").hidden=true;const b=$("dlg-b");b.innerHTML=html;const row=document.createElement("div");row.style.cssText="display:flex;flex-direction:column;gap:8px;margin-top:6px";
   btns.forEach(([lab,val,cls])=>{const x=document.createElement("button");x.type="button";x.className="irt-btn irt-wide "+(cls||"");x.textContent=lab;x.onclick=()=>{dlg.res=null;$("dlg").hidden=true;res(val)};row.appendChild(x)});b.appendChild(row);$("dlg").hidden=false;dlg.res=res})}
 $("dlg").onclick=e=>{if(e.target.id==="dlg"){$("dlg").hidden=true;if(dlg.res){const r=dlg.res;dlg.res=null;r(null)}}};
 
@@ -2011,11 +2011,11 @@ function card(it){const li=document.createElement("li");const d=daysOf(it),signe
 function drawHome(){const t=today();const sorted=INT.slice().sort((a,b)=>String(daysOf(a)[0]).localeCompare(String(daysOf(b)[0]))||a.client.localeCompare(b.client));
   const A=sorted.filter(i=>onDay(i,t)),N=sorted.filter(i=>daysOf(i)[0]>t),P=sorted.filter(i=>!onDay(i,t)&&daysOf(i)[0]<t).reverse().slice(0,10);
   [["h-today",A],["h-next",N],["h-past",P]].forEach(([id,L])=>{const ul=$(id);ul.textContent="";L.forEach(i=>ul.appendChild(card(i)))});
-  $("h-none").hidden=!!A.length;$("h-next-t").hidden=!N.length;$("h-past-t").hidden=!P.length;
+  $("h-none").hidden=!!A.length;$("h-next-t").hidden=!N.length;$("h-past-t").hidden=!P.length;$("h-onone").hidden=!!(N.length||P.length);
   $("h-off").textContent=(SYNC.at?"Dernière synchro : "+new Date(SYNC.at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})+(FICHE&&FICHE.gen?" · fiche COMPANION du "+new Date(FICHE.gen).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""):"Jamais synchronisé")+" · v"+VER;head()}
 
 /* ---------- onglets ---------- */
-document.querySelectorAll("#it-tabs .tab").forEach(t=>t.onclick=()=>{STACK.length=0;show(t.dataset.t)});
+
 const ACT_SHORT=a=>a||"";
 const cliOf=n=>BASE&&Array.isArray(BASE.clients)?BASE.clients.find(c=>NK(c.nom)===NK(n)):null;
 /* une inter du planning qui n'est pas encore sur le téléphone : on la crée à partir de la base */
@@ -2195,7 +2195,7 @@ $("it-sync").onclick=async()=>{const V0=CUR;if(BUSY)return;if(!PROF){show("profi
   try{line("Connexion à Google…");await token();
     line("Récupération du planning…");got=await pull();
     line("Envoi des photos et notes…");sentN=await push(t=>line(t));
-    SYNC.at=Date.now();LS.set("irti_sync",SYNC);line(`Synchro faite ✓ · ${got} inter${got>1?"s":""} reçue${got>1?"s":""}${sentN?" · "+sentN+" élément"+(sentN>1?"s":"")+" envoyé"+(sentN>1?"s":""):""}`,"ok");setTimeout(()=>{if($("it-syncline").classList.contains("ok"))line("")},6000)}
+    SYNC.at=Date.now();LS.set("irti_sync",SYNC);setTimeout(()=>{if(CUR==="home")askToday()},800);line(`Synchro faite ✓ · ${got} inter${got>1?"s":""} reçue${got>1?"s":""}${sentN?" · "+sentN+" élément"+(sentN>1?"s":"")+" envoyé"+(sentN>1?"s":""):""}`,"ok");setTimeout(()=>{if($("it-syncline").classList.contains("ok"))line("")},6000)}
   catch(e){console.error(e);line("Synchro interrompue : "+e.message,"bad")}
   finally{BUSY=false;$("it-sync").classList.remove("busy");if(VIEWS.includes(CUR)&&!["rappel","profil","new"].includes(CUR))show(CUR);head()}};
 async function pull(){const r=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in parents and name contains 'fiche-terrain-' and trashed=false`)}&orderBy=${Q("modifiedTime desc")}&pageSize=1&fields=${Q("files(id,name,modifiedTime)")}`);
@@ -2234,7 +2234,10 @@ $("i-exp").onclick=async()=>{const it=curIt();if(!it)return;const E=ENT.filter(e
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Fichier enregistré : "+name,5000)};
 
 /* ---------- démarrage ---------- */
-finProfile();head();if(!PROF)show("profil");else show("home");
+finProfile();head();if(!PROF)show("profil");else{show("home");askToday()}
+/* 2 inters ou plus aujourd'hui : on demande sur laquelle on est */
+async function askToday(){const t=today(),A=INT.filter(i=>onDay(i,t)).sort((a,b)=>a.client.localeCompare(b.client));if(A.length<2)return;
+  const v=await dlg(`<h3>Sur quelle inter es-tu ?</h3><p>${A.length} inters aujourd'hui.</p>`,A.map(i=>[i.client+" · "+(ACT[i.act]||i.act||""),i.id,"irt-pri"]).concat([["Plus tard",null]]));if(v)openInter(v)}
 window.addEventListener("online",()=>CUR==="home"&&drawHome());
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
