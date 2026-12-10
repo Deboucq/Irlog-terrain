@@ -1661,6 +1661,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .it-cfb a{color:var(--accent);text-decoration:none;font-weight:600}.it-cfr{display:flex;flex-direction:column;gap:2px}.it-cfr small{color:var(--muted)}
 .it-cfn{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:14px}.it-cfn.imp{border-color:var(--red)}.it-cfn small{display:block;color:var(--muted);font-size:12px}
 .it-cfi{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;color:var(--ink);font:14px var(--body);width:100%;text-align:left}
+.it-bd.it-pc{border-color:var(--muted);color:var(--muted)}
 </style>
 </head><body>
 <header class="irt-hd">
@@ -1937,7 +1938,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : synchronise pour libérer de la place.");return false}}};
-const VER="1.2";
+const VER="1.3";
 /* Google : projet DV Terrain */
 const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu"};
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
@@ -2073,22 +2074,27 @@ function drawRappels(it){const box=$("rp-today");const K=up(it.client);const L=(
   L.forEach(r=>{const d=document.createElement("div");d.style.cssText="display:flex;gap:10px;align-items:center;justify-content:space-between";d.innerHTML=`<span>${esc(r.texte)}</span>`;const b=document.createElement("button");b.type="button";b.className="irt-btn";b.style.cssText="min-height:36px;font-size:13px";b.textContent="Fait";
     b.onclick=()=>{if(r.src==="c")RAP.push({id:uid("rf"),ref:r.id,client:it.client,texte:r.texte,fait:{at:new Date().toISOString(),interId:it.id},at:new Date().toISOString()});else{const x=RAP.find(y=>y.id===r.id);if(x){x.fait={at:new Date().toISOString(),interId:it.id};x.sent=false}}saveR();head();drawRappels(it)};d.appendChild(b);box.appendChild(d)})}
 function hh(at){const t=new Date(at);return pad(t.getHours())+"h"+pad(t.getMinutes())}
-function drawPI(it){const L=ENT.filter(e=>e.interId===it.id&&e.imp).sort((a,b)=>String(a.at).localeCompare(String(b.at)));$("pi-box").hidden=!L.length;$("pi-c").textContent=L.length;const PL=$("pi-list");PL.textContent="";
+/* ce qui a été saisi dans COMPANION pour cette inter (hier sur le PC, ou jour précédent d'une inter sur plusieurs jours) */
+function cItems(it){const mine=ENT.filter(e=>e.interId===it.id);const out=[];
+  (it.cNotes||[]).forEach(n=>{if(String(n.id||"").startsWith("t")&&mine.some(e=>"t"+e.id===n.id))return;out.push({src:"c",kind:"note",at:n.at,repere:n.repere,texte:n.texte,imp:n.imp,tags:n.tags||[],client:it.client})});
+  const cnt={};mine.filter(e=>e.kind==="photo").forEach(e=>cnt[e.name]=(cnt[e.name]||0)+1);
+  (it.cPhotos||[]).forEach(p=>{if(cnt[p.name]){cnt[p.name]--;return}out.push({src:"c",kind:"photo",at:p.at,repere:p.repere,texte:p.note,imp:p.imp,tags:p.tags||[],name:p.name,client:it.client})});return out}
+function drawPI(it){const L=ENT.filter(e=>e.interId===it.id&&e.imp).concat(cItems(it).filter(x=>x.imp)).sort((a,b)=>String(a.at).localeCompare(String(b.at)));$("pi-box").hidden=!L.length;$("pi-c").textContent=L.length;const PL=$("pi-list");PL.textContent="";
   $("pi-h").onclick=()=>{const o=PL.hidden;PL.hidden=!o;$("pi-h").setAttribute("aria-expanded",o);$("pi-box").classList.toggle("open",o)};
-  L.forEach(x=>{const d=document.createElement("div");d.className="pi-i";d.tabIndex=0;d.setAttribute("role","button");d.innerHTML=`<small>${hh(x.at)}</small><b>${esc(x.repere||x.client)}</b><span class="pi-t">${esc(x.texte||(x.kind==="photo"?"Photo "+x.name:""))}</span>`;d.onclick=()=>openSheet(x);PL.appendChild(d)})}
+  L.forEach(x=>{const d=document.createElement("div");d.className="pi-i";d.tabIndex=0;d.setAttribute("role","button");d.innerHTML=`<small>${hh(x.at)}</small><b>${esc(x.repere||x.client)}</b><span class="pi-t">${esc(x.texte||(x.kind==="photo"?"Photo "+x.name:""))}</span>`;d.onclick=()=>{if(x.src==="c")toast("Saisi dans COMPANION");else openSheet(x)};PL.appendChild(d)})}
 function drawDR(it){const P=it.dernierRapport,B=$("dr-box");B.hidden=!(P&&Array.isArray(P.pts));if(B.hidden)return;const C={r:"#E0533F",v:"#D85BD8",o:"#F2A51E",g:"#3fae6c"};
   const n=k=>P.pts.filter(x=>x.u===k).length,nr=n("r"),nv=n("v"),no=n("o");$("dr-d").textContent=frD(P.date);
   $("dr-c").innerHTML=(nr?`<span class="dr-b" style="background:${C.r}">${nr}</span>`:"")+(nv?`<span class="dr-b" style="background:${C.v}">${nv}</span>`:"")+(no?`<span class="dr-b o">${no}</span>`:"")+(!nr&&!nv&&!no?`<span class="dr-b" style="background:${C.g}">✓</span>`:"");
   const L=$("dr-list");L.innerHTML=P.pts.map(x=>`<div class="dr-i"><i class="dr-dot" style="background:${C[x.u]||C.g}"></i><div><b>${esc(x.m)}</b>${x.o?`<span>${esc(x.o)}</span>`:""}${x.a?`<em>→ ${esc(x.a)}</em>`:""}</div></div>`).join("")+(P.pts.length?"":'<div class="dr-i dr-m">Aucun point relevé.</div>')+`<div class="dr-ft"><span>${esc([P.dv?"DV "+P.dv:"",P.n?P.n+" machine"+(P.n>1?"s":""):""].filter(Boolean).join(" · "))}</span></div>`;
   $("dr-h").onclick=()=>{const o=L.hidden;L.hidden=!o;$("dr-h").setAttribute("aria-expanded",o);B.classList.toggle("open",o)}}
-function drawList(it){const L=$("list");L.textContent="";const E=ENT.filter(e=>e.interId===it.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+function drawList(it){const L=$("list");L.textContent="";const E=ENT.filter(e=>e.interId===it.id).concat(cItems(it)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   if(!E.length){L.innerHTML='<div class="empty">Aucune photo ni note pour l\'instant.</div>';return}
   E.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="it-row"+(e.imp?" n-imp":"");
-    const th=e.kind==="photo"?`<img class="it-th" alt="">`:`<span class="it-th">✎</span>`;
+    const th=e.kind==="photo"?(e.src==="c"?`<span class="it-th">📷</span>`:`<img class="it-th" alt="">`):`<span class="it-th">✎</span>`;
     const tx=e.kind==="photo"?e.name+(e.texte?" · "+e.texte:""):"Note · "+e.client+(e.repere?" · "+e.repere:"")+" : "+(e.texte||"");
-    b.innerHTML=`${th}<span class="it-tx">${esc(tx)}${(e.tags||[]).length?" · "+esc(e.tags.join(" ")):""}</span><span class="it-bd${e.sent?"":" wait"}">${e.kind==="photo"?"Photo":"Note"}${e.sent?" ✓":""}</span>`;
-    if(e.kind==="photo"){const im=b.querySelector("img");phUrl(e.ph).then(u=>{if(u)im.src=u})}
-    b.onclick=()=>openSheet(e);L.appendChild(b)})}
+    b.innerHTML=`${th}<span class="it-tx">${esc(tx)}${(e.tags||[]).length?" · "+esc(e.tags.join(" ")):""}</span>${e.src==="c"?'<span class="it-bd it-pc">PC</span>':`<span class="it-bd${e.sent?"":" wait"}">${e.kind==="photo"?"Photo":"Note"}${e.sent?" ✓":""}</span>`}`;
+    if(e.kind==="photo"&&e.src!=="c"){const im=b.querySelector("img");phUrl(e.ph).then(u=>{if(u)im.src=u})}
+    b.onclick=()=>{if(e.src==="c")toast("Saisi dans COMPANION le "+new Date(e.at).toLocaleDateString("fr-FR"));else openSheet(e)};L.appendChild(b)})}
 
 /* ---------- photo / note ---------- */
 let SH=null;/* {e (existant) | nouveau: {kind, blob, url}} */
@@ -2198,7 +2204,7 @@ async function pull(){const r=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in pa
   FICHE={gen:j.gen||j.deposeLe||f[0].modifiedTime,from:j.from,to:j.to,name:f[0].name};LS.set("irti_fiche",FICHE);
   try{const rb=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in parents and name contains 'base-terrain-' and trashed=false`)}&orderBy=${Q("modifiedTime desc")}&pageSize=1&fields=${Q("files(id,name,modifiedTime)")}`);const bf=(await rb.json()).files||[];
     if(bf.length&&(!BASE||BASE.file!==bf[0].id)){const bj=await (await gapi(`drive/v3/files/${bf[0].id}?alt=media`)).json();if(bj&&Array.isArray(bj.clients)){bj.file=bf[0].id;BASE=bj;LS.set("irti_base",bj)}}}catch(e){console.warn("base",e)}
-  j.inters.forEach(x=>{const cur=INT.find(i=>i.id===x.id);const d={id:x.id,client:up(x.client),act:x.act,jours:x.jours,ref:x.ref,adresse:x.adresse,contact:x.contact||{},rappels:x.rappels||[],dernierRapport:x.dernierRapport||null,statut:x.statut,src:"companion"};
+  j.inters.forEach(x=>{const cur=INT.find(i=>i.id===x.id);const d={id:x.id,client:up(x.client),act:x.act,jours:x.jours,ref:x.ref,adresse:x.adresse,contact:x.contact||{},rappels:x.rappels||[],dernierRapport:x.dernierRapport||null,statut:x.statut,src:"companion",cNotes:x.notes||[],cPhotos:x.photos||[]};
     if(cur)Object.assign(cur,d);else INT.push(d)});
   /* inters de COMPANION disparues de la fiche (déplacées ou supprimées) : retirées si rien n'a été saisi dessus */
   const ids=new Set(j.inters.map(x=>x.id));INT=INT.filter(i=>i.src!=="companion"||ids.has(i.id)||ENT.some(e=>e.interId===i.id)||daysOf(i)[0]<(j.from||""));saveI();return j.inters.length}
