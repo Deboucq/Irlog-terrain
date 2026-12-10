@@ -1662,6 +1662,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .it-cfn{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:14px}.it-cfn.imp{border-color:var(--red)}.it-cfn small{display:block;color:var(--muted);font-size:12px}
 .it-cfi{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;color:var(--ink);font:14px var(--body);width:100%;text-align:left}
 .it-bd.it-pc{border-color:var(--muted);color:var(--muted)}
+.it-cam-r{display:flex;gap:10px}
+.it-ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #fff;border-radius:50%;pointer-events:none;transition:transform .2s,border-color .2s}.it-ring.ok{border-color:#F2B705;transform:scale(.8)}
+.it-cam-hint{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.75);font:13px var(--body);pointer-events:none}
 </style>
 </head><body>
 <header class="irt-hd">
@@ -1798,8 +1801,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="irt-dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="irt-dlg-b" id="dlg-b"></div></div>
 <div class="irt-toast" id="toast" hidden></div>
 <div class="it-cam" id="camv" hidden role="dialog" aria-modal="true" aria-label="Appareil photo">
-  <video id="cam-v" playsinline muted autoplay></video>
-  <div class="it-cam-top"><button type="button" id="cam-x" aria-label="Fermer">×</button><span id="cam-info"></span><button type="button" id="cam-t" aria-label="Lampe" hidden>⚡</button></div>
+  <video id="cam-v" playsinline muted autoplay></video><span class="it-ring" id="cam-ring" hidden></span><p class="it-cam-hint">Touche l'image pour faire la mise au point</p>
+  <div class="it-cam-top"><button type="button" id="cam-x" aria-label="Fermer">×</button><span id="cam-info"></span><span class="it-cam-r"><button type="button" id="cam-l" aria-label="Changer d'objectif" hidden>⟲</button><button type="button" id="cam-t" aria-label="Lampe" hidden>⚡</button></span></div>
   <div class="it-cam-bot"><button type="button" id="cam-shot" aria-label="Prendre la photo"></button></div>
   <p class="it-cam-err" id="cam-err" hidden></p>
 </div>
@@ -1938,7 +1941,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : synchronise pour libérer de la place.");return false}}};
-const VER="1.4";
+const VER="1.5";
 /* Google : projet DV Terrain */
 const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu"};
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
@@ -2130,21 +2133,41 @@ $("gal").onchange=async()=>{const fs=[...$("gal").files];$("gal").value="";if(fs
 $("it-gal").onclick=()=>$("gal").click();
 $("it-nat").onclick=()=>$("cam").click();
 /* ---------- appareil photo intégré : pas d'appli Appareil photo, donc Android ne ferme pas la page ---------- */
-const CAM={s:null,ic:null,torch:false};
-async function camOpen(){const v=$("cam-v");$("toast").hidden=true;$("cam-err").hidden=true;$("camv").hidden=false;$("cam-shot").disabled=true;try{history.pushState({v:"cam"},"")}catch(e){}
-  try{CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}});v.srcObject=CAM.s;await v.play().catch(()=>{});
-    const tr=CAM.s.getVideoTracks()[0];try{CAM.ic=window.ImageCapture?new ImageCapture(tr):null}catch(e){CAM.ic=null}
-    const caps=tr.getCapabilities?tr.getCapabilities():{};$("cam-t").hidden=!caps.torch;$("cam-t").classList.remove("on");CAM.torch=false;
-    const st=tr.getSettings?tr.getSettings():{};$("cam-info").textContent=(st.width&&st.height)?st.width+"×"+st.height:"";$("cam-shot").disabled=false}
+const CAM={s:null,ic:null,torch:false,caps:{},devs:[],dev:LS.get("irti_camdev","")};
+async function camStart(){const v=$("cam-v");try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}
+  const vc={width:{ideal:4032},height:{ideal:3024}};if(CAM.dev)vc.deviceId={exact:CAM.dev};else vc.facingMode={ideal:"environment"};
+  try{CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:vc})}catch(e){if(CAM.dev){CAM.dev="";LS.set("irti_camdev","");CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}})}else throw e}
+  v.srcObject=CAM.s;await v.play().catch(()=>{});const tr=CAM.s.getVideoTracks()[0];try{CAM.ic=window.ImageCapture?new ImageCapture(tr):null}catch(e){CAM.ic=null}
+  CAM.caps=tr.getCapabilities?tr.getCapabilities():{};
+  /* mise au point continue quand l'objectif le permet */
+  try{if((CAM.caps.focusMode||[]).includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+  $("cam-t").hidden=!CAM.caps.torch;$("cam-t").classList.remove("on");CAM.torch=false;
+  try{const all=await navigator.mediaDevices.enumerateDevices();CAM.devs=all.filter(d=>d.kind==="videoinput"&&!/front|avant|user|facing front/i.test(d.label))}catch(e){CAM.devs=[]}
+  $("cam-l").hidden=CAM.devs.length<2;const st=tr.getSettings?tr.getSettings():{};CAM.dev=st.deviceId||CAM.dev;
+  const k=CAM.devs.findIndex(d=>d.deviceId===CAM.dev);$("cam-info").textContent=(CAM.devs.length>1?"Objectif "+(k+1)+"/"+CAM.devs.length+" · ":"")+((st.width&&st.height)?st.width+"×"+st.height:"")+((CAM.caps.focusMode||[]).length?"":" · sans autofocus")}
+async function camOpen(){$("toast").hidden=true;$("cam-err").hidden=true;$("camv").hidden=false;$("cam-shot").disabled=true;try{history.pushState({v:"cam"},"")}catch(e){}
+  try{await camStart();$("cam-shot").disabled=false}
   catch(e){$("cam-err").innerHTML=(e&&e.name==="NotAllowedError"?"Accès à la caméra refusé.<br>Autorise-le dans les réglages du site (cadenas dans la barre d'adresse).":"Caméra indisponible ("+esc(e&&e.name||"erreur")+").")+'<br><br><button type="button" class="irt-btn" id="cam-fb">Utiliser l\'appareil photo du téléphone</button>';$("cam-err").hidden=false;
     const fb=$("cam-fb");if(fb)fb.onclick=()=>{history.back();setTimeout(()=>$("cam").click(),150)}}}
 function camStop(){try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}CAM.s=null;CAM.ic=null;$("cam-v").srcObject=null;$("camv").hidden=true}
 $("cam-x").onclick=()=>history.back();
 $("cam-t").onclick=async()=>{try{const tr=CAM.s.getVideoTracks()[0];CAM.torch=!CAM.torch;await tr.applyConstraints({advanced:[{torch:CAM.torch}]});$("cam-t").classList.toggle("on",CAM.torch)}catch(e){}};
-$("cam-shot").onclick=async()=>{const v=$("cam-v");if(!CAM.s||!v.videoWidth)return;$("cam-shot").disabled=true;v.classList.remove("it-flash");void v.offsetWidth;v.classList.add("it-flash");let blob=null;
-  /* photo pleine résolution du capteur quand le navigateur le permet, sinon l'image de la vidéo */
+/* changer d'objectif (certains téléphones ouvrent le grand-angle, sans autofocus) */
+$("cam-l").onclick=async()=>{if(CAM.devs.length<2)return;const k=CAM.devs.findIndex(d=>d.deviceId===CAM.dev);CAM.dev=CAM.devs[(k+1)%CAM.devs.length].deviceId;LS.set("irti_camdev",CAM.dev);$("cam-shot").disabled=true;try{await camStart()}catch(e){}$("cam-shot").disabled=false};
+/* appui sur l'image : mise au point à cet endroit */
+async function focusAt(x,y){const tr=CAM.s&&CAM.s.getVideoTracks()[0];if(!tr)return false;const fm=CAM.caps.focusMode||[];const adv={};
+  if(CAM.caps.pointsOfInterest!==undefined||"pointsOfInterest" in (tr.getConstraints?{}:{}))adv.pointsOfInterest=[{x,y}];
+  if(fm.includes("single-shot"))adv.focusMode="single-shot";else if(fm.includes("continuous"))adv.focusMode="continuous";
+  try{await tr.applyConstraints({advanced:[Object.assign({pointsOfInterest:[{x,y}]},adv)]})}catch(e){try{if(adv.focusMode)await tr.applyConstraints({advanced:[{focusMode:adv.focusMode}]})}catch(e2){return false}}
+  return true}
+$("cam-v").onclick=async e=>{const v=$("cam-v"),r=v.getBoundingClientRect();const ring=$("cam-ring");ring.style.left=(e.clientX-r.left)+"px";ring.style.top=(e.clientY-r.top)+"px";ring.hidden=false;ring.classList.remove("ok");
+  await focusAt(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)));setTimeout(()=>ring.classList.add("ok"),500);setTimeout(()=>ring.hidden=true,1300)};
+$("cam-shot").onclick=async()=>{const v=$("cam-v");if(!CAM.s||!v.videoWidth)return;$("cam-shot").disabled=true;
+  /* mise au point au centre juste avant le déclenchement, puis petite pause pour éviter le flou de bougé */
+  if((CAM.caps.focusMode||[]).includes("single-shot")){await focusAt(.5,.5);await new Promise(r=>setTimeout(r,450))}else await new Promise(r=>setTimeout(r,150));
+  v.classList.remove("it-flash");void v.offsetWidth;v.classList.add("it-flash");let blob=null;
   if(CAM.ic&&CAM.ic.takePhoto){try{blob=await CAM.ic.takePhoto()}catch(e){blob=null}}
-  if(!blob){const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));c.width=c.height=0}
+  if(!blob){const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));c.width=c.height=0}
   history.back();const b=await shrink(blob);setTimeout(()=>openSheet(null,{kind:"photo",blob:b,url:URL.createObjectURL(b)}),80)};
 $("shoot").onclick=()=>{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)camOpen();else $("cam").click()};
 $("take-note").onclick=()=>openSheet(null,{kind:"note"});
