@@ -1738,7 +1738,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.5";
+const VER="1.6";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1958,7 +1958,7 @@ async function prepFromFiche(){const r=await gapi(`drive/v3/files?q=${Qe(`'${G.d
     const k=up(it.client);if(!cliGet(k))cliSet(k,{});
     if(x.adresse)cliSet(k,{adresse:x.adresse});if(x.contact&&x.contact.nom)cliSet(k,{interloc:[x.contact.civ,x.contact.nom].filter(Boolean).join(" ")});
     if(!DONE.includes(x.id)){DONE.push(x.id);LS.set("irt_prep",DONE.slice(-300))}
-    if(thrData(it.id))continue;/* IRLOG déjà commencé : on n'y touche pas */
+    {const o0=thrData(it.id);if(o0&&countDefs(o0).n)continue}/* IRLOG déjà commencé : on n'y touche pas (un IRLOG ouvert mais vide se remplit) */
     const meta={client:it.client,date:fr(it.date),d0:it.date,d1:it.date};let n=0;
     try{const c=cliGet(k);if(c&&c.last&&Array.isArray(c.last.zones)&&c.last.zones.length){n=await fromBase(it,meta);if(n)out.msg.push(it.client+" : "+n+" équipements du dernier IRLOG")}
       if(!n){toast("Recherche du dernier rapport thermo de "+it.client+"…",3000);const w=await lastQ19(it.client);
@@ -2446,6 +2446,20 @@ function parseQ19(xml){const W="http://schemas.openxmlformats.org/wordprocessing
       const row={des:g(0).toUpperCase(),emp,rep:g(2).toUpperCase(),ch,st:"A",fiche:"",motif:"",date:today()};if(portes)row.portes=portes;
       {const rf=fiche.match(/E\d+/g);if(rf){row.prevF=[...new Set(rf)].join("/");row.prevY=yr(g(6))||yr(g(8))}}
       if(!row.des&&!row.rep)return;if(!cur){cur={name:"",rows:[]};zones.push(cur)}cur.rows.push(row)})});
+  /* ancienne trame DV (« DÉSIGNATION : | E N°… | N° PAGE », locaux surlignés en jaune) : utilisée si elle donne plus d'équipements */
+  {const AL=[];let ac=null;const yrs=(T(doc.documentElement).toUpperCase().match(/(?:JANVIER|F[ÉE]VRIER|MARS|AVRIL|MAI|JUIN|JUILLET|AO[ÛU]T|SEPTEMBRE|OCTOBRE|NOVEMBRE|D[ÉE]CEMBRE)\s+(20\d\d)/)||[])[1]||"";
+    [...doc.getElementsByTagNameNS(W,"tbl")].forEach(tb=>{const trs=[...tb.getElementsByTagNameNS(W,"tr")].filter(tr=>tr.parentNode===tb);
+      const hi=trs.findIndex(tr=>{const u=T(tr).toUpperCase();return /D[ÉE]SIGNATION/.test(u)&&/N°\s*PAGE/.test(u)});if(hi<0||hi>2)return;
+      trs.slice(hi+1).forEach(tr=>{const cs=[...tr.childNodes].filter(c=>c.localName==="tc").map(c=>T(c).trim());if(!cs.length||!cs[0])return;
+        const d0=cs[0].toUpperCase().replace(/\s+/g," ").trim(),st=(cs[1]||"").toUpperCase().replace(/\s+/g,"");
+        if(!st){const nm=d0.replace(/\s+\d+\s*\/\s*\d+\s*$/,"").trim();ac=AL.find(z=>z.name===nm)||null;if(!ac){ac={name:nm,rows:[]};AL.push(ac)}return}
+        let rep=d0,emp="",portes=0,ch=/^F$/.test(st)||/CHARGE FAIBLE/.test(d0)?"F":"N";
+        {const p=rep.match(/\(\s*(\d+)\s*PORTES?\s*\)/);if(p){portes=+p[1];rep=rep.replace(p[0]," ").replace(/\s+/g," ").trim()}}
+        {const m=rep.match(/^(ARMOIRES?|COFFRETS?|TGBT|PUPITRES?|TABLEAUX?)\s+(.+)$/);if(m){emp=empN(m[1].replace(/S$|X$/,""));rep=m[2]}}
+        const row={des:ac?ac.name:"",emp,rep,ch,st:"A",fiche:"",motif:"",date:today()};if(portes)row.portes=portes;
+        {const rf=st.match(/E\d+/g);if(rf){row.prevF=[...new Set(rf)].join("/");if(yrs)row.prevY=yrs}}
+        if(!ac){ac={name:"",rows:[]};AL.push(ac)}ac.rows.push(row)})});
+    const na=AL.reduce((a,z)=>a+z.rows.length,0),nq=zones.reduce((a,z)=>a+z.rows.length,0);if(na>nq){zones.splice(0,zones.length,...AL.filter(z=>z.rows.length))}}
   /* liste récapitulative des anomalies (page 4) : fait foi pour les anciens défauts */
   const REC={};[...doc.getElementsByTagNameNS(W,"tbl")].forEach(tb=>{const all=T(tb).toUpperCase();if(/REP[ÈE]RE/.test(all)||!/FICHE D.?\s*A\s*NOMALIE|FICHE D.?ANOMALIE/.test(all)||!/PRIORIT/.test(all))return;
     [...tb.getElementsByTagNameNS(W,"tr")].filter(tr=>tr.parentNode===tb).forEach(tr=>{const cs=[...tr.childNodes].filter(c=>c.localName==="tc");const tx=cs.map(c=>T(c).toUpperCase().replace(/\s+/g,""));
