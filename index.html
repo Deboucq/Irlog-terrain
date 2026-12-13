@@ -1738,7 +1738,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.6";
+const VER="1.7";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1969,7 +1969,9 @@ async function prepFromFiche(){const r=await gapi(`drive/v3/files?q=${Qe(`'${G.d
     if(n){out.n++;/* IRLOG préparé : il ne part sur le Drive qu'une fois modifié sur le terrain */const S=LS.get("irt_sync",{})||{},o=thrData(it.id);if(o){S[it.id]={ph:{},h:hashS(JSON.stringify([o,LS.get("pm_thr_info_"+it.id,null),it.client,it.date,it.ref||""]))};LS.set("irt_sync",S)}}}
   saveI();return out}
 let SYB=false;
-async function syncDrive(){if(SYB)return;if(!PROF){toast("Renseigne d'abord ton profil.");return}if(!navigator.onLine){toast("Pas de réseau : réessaie quand tu auras du réseau.",4000);return}
+/* nouvelle version en ligne ? (l'appli restée ouverte en mémoire ne se recharge pas toute seule) */
+async function newVersion(){if(!navigator.onLine)return false;try{const t=await (await fetch("./index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);return !!(m&&m[1]!==VER)}catch(e){return false}}
+async function syncDrive(){if(SYB)return;if(await newVersion()){try{sessionStorage.setItem("irt_resync","1")}catch(e){}toast("Nouvelle version trouvée : mise à jour…",3000);try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}setTimeout(()=>location.reload(),700);return}if(!PROF){toast("Renseigne d'abord ton profil.");return}if(!navigator.onLine){toast("Pas de réseau : réessaie quand tu auras du réseau.",4000);return}
   if(window.__thr&&window.__thr.isOpen()){toast("Ferme l'IRLOG ouvert avant de synchroniser.");return}
   const B=$("irt-sync");SYB=true;B.classList.add("busy");let n=0,np=0,pr={n:0,msg:[]};
   try{try{pr=await prepFromFiche()}catch(e){pr.msg.push("Planning non récupéré : "+((e&&e.message)||"erreur"))}
@@ -2045,6 +2047,8 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 /* demande au navigateur de ne pas effacer les données du téléphone */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__irt={importObj,mergeBase,CLI:()=>CLI,INTERS:()=>INTERS};
+/* après une mise à jour lancée par ⟳ : on enchaîne la synchro */
+try{if(sessionStorage.getItem("irt_resync")){sessionStorage.removeItem("irt_resync");setTimeout(()=>{toast("Appli à jour : v"+VER,2500);syncDrive()},1200)}}catch(e){}
 })();
 </script>
 <script>
