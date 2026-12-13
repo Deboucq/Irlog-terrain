@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1C2328">
-<title>IRLOG LITE</title>
+<title>COMPANION GO</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -1623,10 +1623,390 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rc-ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #fff;border-radius:50%;pointer-events:none;transition:transform .2s,border-color .2s}
 .rc-ring.ok{border-color:#F2B705;transform:scale(.8)}
 .rc-hint{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.75);font:13px var(--body);pointer-events:none}
+
+/* ===== IRLOG TERRAIN : coque (accueil, profil, base clients) aux couleurs de COMPANION ===== */
+body{min-height:100vh;margin:0!important;padding:0!important}
+.irt-hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:21}
+.irt-brand{display:flex;align-items:baseline;gap:6px;font-family:var(--display);letter-spacing:.06em}.irt-brand b{font-size:22px;color:var(--accent)}.irt-brand span{font-size:14px;color:var(--muted)}
+.irt-tech{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irt-menu-b{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.irt-menu{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));display:grid;gap:4px;min-width:230px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.irt-menu button{text-align:left;padding:12px 14px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:600 15px var(--body);cursor:pointer}
+.irt-main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.irt-main section{display:flex;flex-direction:column;gap:10px}.irt-main section[hidden]{display:none}
+.irt-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.irt-gap{justify-content:flex-start;flex-wrap:wrap}
+.irt-h{margin:4px 0;font:700 22px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.irt-muted,.irt-hint{color:var(--muted);font-size:14px;margin:0}.irt-hint:empty,.irt-err:empty{display:none}
+.irt-err{color:var(--red);font-size:14px;margin:0}
+.irt-main label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.irt-main input:not([type=radio]):not([type=checkbox]),.irt-q{font:16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;box-sizing:border-box}
+.irt-btn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 16px var(--display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.irt-pri{background:var(--accent);color:var(--accent-ink);border:0}.irt-del{background:none;color:var(--red);border-color:var(--red)}.irt-wide{width:100%}
+.irt-btn:disabled{opacity:.45}
+.irt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.irt-it{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.irt-it-h{display:flex;align-items:center;gap:8px}.irt-it-h b{font:700 19px var(--display);letter-spacing:.03em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irt-it-m{font-size:13px;color:var(--muted)}
+.irt-tag{font:700 12px var(--display);letter-spacing:.06em;padding:3px 8px;border-radius:8px;background:var(--chip);color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.irt-tag.ok{background:var(--ok-soft);color:var(--ok)}.irt-tag.cur{background:var(--accent);color:var(--accent-ink)}
+.irt-it-b{display:flex;gap:8px}.irt-it-b .irt-btn{flex:1;min-height:44px;font-size:15px}
+.irt-empty{color:var(--muted);text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:14px;margin:0}
+.irt-off{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
+.irt-src{border:1px solid var(--line);border-radius:12px;padding:8px 12px 12px;margin:0;display:flex;flex-direction:column;gap:6px}.irt-src legend{font-size:13px;color:var(--muted);padding:0 4px}
+.irt-main .irt-opt{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--ink);padding:8px 0}.irt-opt input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.irt-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;color:var(--muted)}.irt-card:empty{display:none}
+.irt-cli{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer}.irt-cli b{flex:1;font:700 17px var(--display);letter-spacing:.03em}.irt-cli small{color:var(--muted);font-size:12px;text-align:right}
+#irt-aide details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}#irt-aide summary{font-weight:700;cursor:pointer}#irt-aide p{margin:8px 0 0;line-height:1.5;color:var(--ink)}
+.irt-dlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.irt-dlg-b{width:min(560px,100%);background:var(--panel);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}
+.irt-dlg-b h3{margin:0;font:700 20px var(--display);letter-spacing:.04em;text-transform:uppercase}.irt-dlg-b p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.irt-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:95;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+.irt-rap{gap:12px}.irt-lab{font-size:13px;color:var(--muted)}
+#pf-sig{width:100%;max-width:456px;aspect-ratio:456/240;height:auto;background:#fff;border:1px dashed var(--line);border-radius:12px;touch-action:none;display:block}
+.irt-sigw,.irt-imgf{display:flex;flex-direction:column;gap:6px}.irt-imgf img{max-width:180px;max-height:180px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.irt-main label.irt-file{flex-direction:row;align-items:center;justify-content:center;color:var(--ink);font-size:15px}
+/* ===== INTER TERRAIN ===== */
+.irt-ico{width:40px;height:44px;border:0;background:none;color:var(--ink);font-size:30px;line-height:1;cursor:pointer;padding:0}
+.irt-sync{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--accent);background:var(--bg);color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.irt-sync svg{width:22px;height:22px}.irt-sync.busy svg{animation:itspin 1s linear infinite}@keyframes itspin{to{transform:rotate(360deg)}}
+.irt-sync i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px var(--body);font-style:normal;text-align:center}
+.it-syncline{margin:0;padding:6px max(16px,env(safe-area-inset-left,0px));font-size:13px;text-align:center;background:var(--panel);color:var(--muted);border-bottom:1px solid var(--line)}
+.it-syncline.ok{color:var(--ok)}.it-syncline.bad{color:var(--red)}
+.it-sub{margin-top:14px;font-size:17px;color:var(--muted)}
+.irt-it.it-done{border-color:var(--ok)}
+.it-act{font:700 12px var(--display);letter-spacing:.06em;padding:3px 8px;border-radius:8px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+.it-ihead{display:flex;flex-direction:column;gap:2px;margin:0 0 4px}.it-ihead b{font:700 24px var(--display);letter-spacing:.03em;text-transform:uppercase}.it-ihead span{color:var(--muted);font-size:14px}
+#v-inter{gap:14px}#v-inter .fin-bar{margin:0}#v-inter .shoot-duo{margin-top:0}
+.fin-bar.ok{border-color:var(--ok);color:var(--ok);border-style:solid}
+.it-gal{align-self:center;background:none;border:0;color:var(--muted);text-decoration:underline;font:14px var(--body);padding:2px 8px;margin-top:-6px;cursor:pointer}
+.it-hl{margin:6px 0 -4px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.it-sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
+.it-sheet .plate{max-width:640px;margin:0 auto}.it-sheet .fields{display:flex;flex-direction:column;gap:12px;padding:14px}
+.it-sheet .field{display:flex;flex-direction:column;gap:6px}.it-sheet input,.it-sheet textarea{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;box-sizing:border-box}
+.it-sheet .name{padding:0 14px 10px;display:flex;flex-direction:column;gap:4px}.it-sheet .save,.it-sheet .new-cancel{margin:0 14px 10px;width:calc(100% - 28px)}
+.it-del{color:var(--red)!important;border-color:var(--red)!important}
+.rlt-lab{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.it-row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.it-row.n-imp{box-shadow:inset 4px 0 0 var(--red)}
+.it-th{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:22px}
+.it-tx{font:500 14px/1.35 var(--mono,monospace);min-width:0;overflow-wrap:anywhere}
+.it-bd{font:700 11px var(--body);padding:3px 8px;border-radius:6px;border:1px solid var(--ok);color:var(--ok)}.it-bd.wait{border-color:var(--muted);color:var(--muted)}
+.it-pv{position:fixed;inset:0;z-index:80;background:#000;display:flex;align-items:center;justify-content:center}.it-pv img{max-width:100%;max-height:100%}
+.it-pv button{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px}
+#p-fin{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 30px max(12px,env(safe-area-inset-left,0px))}
+#fi-askVal,#fi-valBox,label:has(#fi-s-auto){display:none!important}
+.irt-main select{font:16px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.it-gals{display:flex;justify-content:center;gap:6px;color:var(--muted);margin-top:-6px}.it-gals .it-gal{margin:0}
+.it-cam{position:fixed;inset:0;z-index:75;background:#000;display:flex;align-items:center;justify-content:center}
+.it-cam video{width:100%;height:100%;object-fit:contain}
+.it-cam-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;font:600 13px var(--body)}
+.it-cam-top button{width:46px;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px}.it-cam-top button.on{background:#F2B705;color:#111}
+.it-cam-bot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+#cam-shot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#F2B705;box-shadow:0 0 0 3px rgba(0,0,0,.4)}#cam-shot:active{transform:scale(.92)}#cam-shot:disabled{opacity:.5}
+.it-cam-err{position:absolute;left:16px;right:16px;top:40%;color:#fff;text-align:center;font:15px/1.5 var(--body);margin:0}
+.it-flash{animation:itflash .25s}@keyframes itflash{from{opacity:.2}to{opacity:1}}
+.it-tabs{margin:0 0 4px;position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:15;background:var(--bg);padding:4px 0}
+#pl-today{scroll-margin-top:140px}
+.it-pl{display:flex;flex-direction:column;gap:6px}
+.it-plm{margin:14px 0 2px;font:700 18px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.it-pld{margin:8px 0 2px;font:700 14px var(--display);letter-spacing:.04em;color:var(--muted);text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.it-pld.tdy{color:var(--ink)}.it-pld .irt-tag{font-size:11px}
+.it-pli{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink);text-align:left;width:100%;font:15px var(--body)}
+.it-pli b{flex:1;min-width:0;font:700 16px var(--display);letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it-pli small{color:var(--muted);font-size:12px;white-space:nowrap}
+.it-pli.past{opacity:.6}
+.it-cf{display:flex;flex-direction:column;gap:12px}
+.it-cfb{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.it-cfb h3{margin:0;font:700 14px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.it-cfb a{color:var(--accent);text-decoration:none;font-weight:600}.it-cfr{display:flex;flex-direction:column;gap:2px}.it-cfr small{color:var(--muted)}
+.it-cfn{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:14px}.it-cfn.imp{border-color:var(--red)}.it-cfn small{display:block;color:var(--muted);font-size:12px}
+.it-cfi{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;color:var(--ink);font:14px var(--body);width:100%;text-align:left}
+.it-bd.it-pc{border-color:var(--muted);color:var(--muted)}
+.it-cam-r{display:flex;gap:10px}
+.it-ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #fff;border-radius:50%;pointer-events:none;transition:transform .2s,border-color .2s}.it-ring.ok{border-color:#F2B705;transform:scale(.8)}
+.it-cam-hint{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.75);font:13px var(--body);pointer-events:none}
+
+#irl-mode{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg)}
+#irl-mode .irt-hd{position:sticky;top:0}
+.irl-bar{border-color:#E8461E;color:#E8461E}.irl-bar.has{border-style:solid}
 </style>
 </head><body>
 <header class="irt-hd">
-  <div class="irt-brand"><b>IRLOG</b><span>LITE</span></div>
+  <button type="button" class="irt-ico" id="it-home-b" aria-label="Accueil" hidden>‹</button>
+  <div class="irt-brand"><b>COMPANION</b><span>GO</span></div>
+  <div class="irt-tech" id="it-tech"></div>
+  <button type="button" class="irt-sync" id="it-sync" aria-label="Synchroniser avec COMPANION"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg><i id="it-sync-n" hidden>0</i></button>
+  <button type="button" class="irt-menu-b" id="it-menu-b" aria-label="Menu" aria-expanded="false" aria-controls="it-menu">☰</button>
+  <nav class="irt-menu" id="it-menu" hidden>
+    <button type="button" data-go="others">Autres inters (à venir, passées)</button>
+    <button type="button" data-irl>IRLOG – toutes les inters thermo</button>
+    <button type="button" data-go="profil">Profil technicien</button>
+    <button type="button" data-go="new">Inter hors planning</button>
+    <button type="button" data-go="aide">Aide</button>
+  </nav>
+</header>
+<p class="it-syncline" id="it-syncline" hidden></p>
+<main class="irt-main">
+  <!-- ACCUEIL -->
+  <section id="v-home" hidden>
+    <h2 class="irt-h">Aujourd'hui</h2>
+    <ul class="irt-list" id="h-today"></ul>
+    <p class="irt-empty" id="h-none" hidden>Aucune inter aujourd'hui. Appuie sur <b>⟳</b> pour récupérer ton planning depuis COMPANION.</p>
+    <p class="irt-off" id="h-off"></p>
+  </section>
+  <!-- AUTRES INTERS -->
+  <section id="v-others" hidden>
+    <h2 class="irt-h" id="h-next-t" hidden>À venir</h2>
+    <ul class="irt-list" id="h-next"></ul>
+    <h2 class="irt-h it-sub" id="h-past-t" hidden>Passées</h2>
+    <ul class="irt-list" id="h-past"></ul>
+    <p class="irt-empty" id="h-onone" hidden>Aucune autre inter sur ce téléphone.</p>
+  </section>
+  <!-- PLANNING -->
+  <section id="v-plan" hidden>
+    <p class="irt-empty" id="pl-none" hidden>Pas encore de planning sur ce téléphone. Appuie sur <b>⟳</b>.</p>
+    <div id="pl-list" class="it-pl"></div>
+  </section>
+  <!-- CLIENTS -->
+  <section id="v-clients" hidden>
+    <input type="search" class="irt-q" id="cl-q" placeholder="Rechercher un client" autocomplete="off">
+    <ul class="irt-list" id="cl-list"></ul>
+  </section>
+  <!-- FICHE CLIENT -->
+  <section id="v-client" hidden>
+    <div class="it-ihead"><b id="cf-name"></b><span id="cf-sub"></span></div>
+    <div id="cf-body" class="it-cf"></div>
+  </section>
+  <!-- PROFIL -->
+  <section id="v-profil" hidden>
+    <h2 class="irt-h">Profil technicien</h2>
+    <p class="irt-muted" id="pf-first" hidden>Première ouverture : renseigne ton profil. Il est gardé sur ce téléphone.</p>
+    <label>Nom *<input id="pf-nom" autocomplete="family-name" autocapitalize="characters"></label>
+    <label>Prénom *<input id="pf-prenom" autocomplete="given-name"></label>
+    <label>Téléphone<input id="pf-tel" type="tel" autocomplete="tel"></label>
+    <label>Mail *<input id="pf-mail" type="email" autocomplete="email"></label>
+    <label class="irt-opt"><input type="checkbox" id="pf-gal" checked><span>Enregistrer aussi chaque photo dans le téléphone (Téléchargements)</span></label>
+    <p class="irt-err" id="pf-err"></p>
+    <button type="button" class="irt-btn irt-pri irt-wide" id="pf-save">Enregistrer</button>
+    <button type="button" class="irt-btn irt-wide" id="pf-google" hidden>Se déconnecter de Google</button>
+  </section>
+  <!-- NOUVELLE INTER HORS PLANNING -->
+  <section id="v-new" hidden>
+    <h2 class="irt-h">Inter hors planning</h2>
+    <p class="irt-muted">Pour une inter qui n'est pas dans COMPANION. Elle remontera avec les autres au prochain ⟳.</p>
+    <label>Client *<input id="nw-client" list="nw-cl" autocomplete="off" autocapitalize="characters"></label>
+    <datalist id="nw-cl"></datalist>
+    <label>Activité<select id="nw-act"></select></label>
+    <label>Date *<input id="nw-date" type="date"></label>
+    <label>Réf. DV<input id="nw-ref" inputmode="numeric" autocomplete="off"></label>
+    <p class="irt-err" id="nw-err"></p>
+    <button type="button" class="irt-btn irt-pri irt-wide" id="nw-go">Créer l'inter</button>
+  </section>
+  <!-- AIDE -->
+  <section id="v-aide" hidden>
+    <h2 class="irt-h">Aide</h2>
+    <details open><summary>Synchroniser ⟳</summary><p>Le bouton ⟳ en haut récupère sur le Drive la fiche préparée chaque matin depuis COMPANION (inters du jour et à venir, type d'inter, contact à faire signer, dernier rapport, rappels), et dépose sur le Drive tes photos, notes, rappels et bons signés pour COMPANION. La première fois, Google te demande de choisir ton compte.</p></details>
+    <details><summary>Pendant l'inter</summary><p>Comme dans COMPANION : PRENDRE UNE PHOTO, puis repère machine et note ; NOTE pour une note sans photo ; RAPPEL pour un client ; ⚠ pour un point important. Tout est gardé dans le téléphone, même sans réseau.</p></details>
+    <details><summary>Fin d'inter</summary><p>Le bandeau « Fin d'inter » ouvre le bon de fin d'intervention, pré-rempli avec le client, le type et le contact. Il passe en vert une fois signé.</p></details>
+    <details><summary>Installer</summary><p>Dans Chrome : ⋮ › « Ajouter à l'écran d'accueil ». Ouvre-la une fois avec du réseau, ensuite elle marche sans.</p></details>
+  </section>
+  <!-- INTER -->
+  <section id="v-inter" hidden>
+    <div class="it-ihead"><b id="i-client"></b><span id="i-meta"></span></div>
+    <button type="button" class="fin-bar" id="fin-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17c3 0 4-6 6-6s1 5 3 5 2-3 4-3 2 2 5 2"/><path d="M3 21h18"/></svg><span>Fin d'inter</span><i aria-hidden="true">›</i></button>
+    <button type="button" class="fin-bar irl-bar" id="irl-bar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg><span>IRLOG thermo</span><i aria-hidden="true">›</i></button>
+    <section class="rp-today" id="rp-today" hidden aria-label="Rappels pour ce client"></section>
+    <button type="button" class="shoot" id="shoot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
+      Prendre une photo
+    </button>
+    <div class="shoot-duo">
+      <button class="shoot shoot2" id="take-note" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/></svg><span>Note</span></button>
+      <button class="shoot shoot2" id="add-rappel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Rappel</span></button>
+    </div>
+    <input type="file" id="cam" class="vh" accept="image/*" capture="environment">
+    <input type="file" id="gal" class="vh" accept="image/*" multiple>
+    <div class="it-gals"><button type="button" class="it-gal" id="it-gal">galerie</button><span>·</span><button type="button" class="it-gal" id="it-nat">appareil photo du téléphone</button></div>
+    <section class="pi-box" id="pi-box" hidden><button type="button" class="pi-h" id="pi-h" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg><span>Points importants de l'intervention</span><span class="pi-c" id="pi-c">0</span><span class="pi-ar" aria-hidden="true">▾</span></button><div id="pi-list" hidden></div></section>
+    <section class="dr-box dr-tab" id="dr-box" hidden><button type="button" class="dr-h" id="dr-h" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>Dernier rapport</span><small id="dr-d"></small><span class="dr-c" id="dr-c"></span><span class="dr-ar" aria-hidden="true">▾</span></button><div id="dr-list" hidden></div></section>
+    <div class="label it-hl">Historique de l'intervention :</div>
+    <div class="list" id="list"></div>
+    <button type="button" class="irt-btn irt-wide it-exp" id="i-exp">Exporter cette inter en fichier (secours)</button>
+  </section>
+  <!-- RAPPEL -->
+  <section id="v-rappel" hidden>
+    <h2 class="irt-h">Ajouter un rappel</h2>
+    <p class="rp-help">Un rappel est lié à un client. Il remonte dans COMPANION et ressort la prochaine fois qu'on y retourne.</p>
+    <div class="ci-card rp-form">
+      <label class="label" for="rp-client">Client</label>
+      <input type="text" id="rp-client" list="nw-cl" autocomplete="off">
+      <label class="label" for="rp-txt">Rappel</label>
+      <textarea id="rp-txt" rows="3" placeholder="Ex. : badges d'accès à refaire"></textarea>
+      <button type="button" class="rp-save" id="rp-save">Enregistrer le rappel</button>
+    </div>
+  </section>
+</main>
+<!-- PHOTO / NOTE -->
+<div class="it-sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Photo ou note">
+  <section class="plate" id="plate">
+    <img class="preview" id="preview" alt="Aperçu de la photo" hidden>
+    <div class="fields">
+      <div class="field"><label class="label" for="site">Client</label><input type="text" id="site" list="nw-cl" autocomplete="off"></div>
+      <div class="field"><label class="label" for="tag">Repère machine</label><input type="text" id="tag" placeholder="ex. M-102" autocomplete="off"></div>
+      <div class="field">
+        <div class="rlt-lab"><label class="label" for="note">Note</label><span class="qk-grp"><button type="button" class="rlt-add qk qk-no" data-q="NOGRS" aria-pressed="false" title="Pas de graisseurs" aria-label="Pas de graisseurs"><span class="grs-x">GRS</span></button><button type="button" class="rlt-add qk" data-q="GRS" aria-pressed="false" title="Présence graisseurs">GRS</button><button type="button" class="rlt-add qk" data-q="PC" aria-pressed="false" title="Transmission poulies courroies">PC</button><button type="button" class="rlt-add qk" data-q="VF" aria-pressed="false" title="Ventilation forcée">VF</button></span></div>
+        <div class="imp-wrap" id="imp-wrap"><textarea id="note" rows="2" placeholder="ex. fuite graisse, accouplement usé"></textarea><button type="button" class="imp-btn" id="imp-btn" aria-pressed="false" aria-label="Point important" title="Point important"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button></div>
+      </div>
+    </div>
+    <div class="name" id="fname-box"><span class="label">Nom du fichier</span><span class="fname" id="fname"></span></div>
+    <button class="save" id="save" type="button">Enregistrer la photo</button>
+    <button class="new-cancel it-del" id="sh-del" type="button" hidden>Supprimer</button>
+    <button class="new-cancel" id="sh-cancel" type="button">Annuler</button>
+  </section>
+</div>
+<div class="irt-dlg" id="dlg" hidden role="dialog" aria-modal="true"><div class="irt-dlg-b" id="dlg-b"></div></div>
+<div class="irt-toast" id="toast" hidden></div>
+<div class="it-cam" id="camv" hidden role="dialog" aria-modal="true" aria-label="Appareil photo">
+  <video id="cam-v" playsinline muted autoplay></video><span class="it-ring" id="cam-ring" hidden></span><p class="it-cam-hint">Touche l'image pour faire la mise au point</p>
+  <div class="it-cam-top"><button type="button" id="cam-x" aria-label="Fermer">×</button><span id="cam-info"></span><span class="it-cam-r"><button type="button" id="cam-l" aria-label="Changer d'objectif" hidden>⟲</button><button type="button" id="cam-t" aria-label="Lampe" hidden>⚡</button></span></div>
+  <div class="it-cam-bot"><button type="button" id="cam-shot" aria-label="Prendre la photo"></button></div>
+  <p class="it-cam-err" id="cam-err" hidden></p>
+</div>
+<div class="it-pv" id="pv" hidden><img id="pv-img" alt=""><button type="button" id="pv-x" aria-label="Fermer">×</button></div>
+
+<div class="panel" id="p-fin" aria-label="Fin d'intervention" hidden>
+<button class="cl-back" id="fin-back" type="button" onclick="history.back()">‹ Retour à l'inter</button>
+<div class="wrap">
+  <header class="top" hidden>
+    <h1>Bon de fin d'intervention</h1>
+    <span class="who" id="fi-who"></span>
+  </header>
+  <nav class="subtabs" role="tablist">
+    <button role="tab" id="fi-t-new" aria-selected="true" data-v="new">Nouveau</button>
+    <button role="tab" id="fi-t-hist" aria-selected="false" data-v="hist">Historique</button>
+    <button role="tab" id="fi-t-set" aria-selected="false" data-v="set">Mes infos</button>
+  </nav>
+
+  <!-- NOUVEAU -->
+  <div id="fi-v-new">
+    <section class="card done-panel" id="fi-banner" hidden>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div style="min-width:0"><b id="fi-bTitle" style="font-family:var(--font-display);font-size:1.12rem"></b><p class="status ok" id="fi-bState" style="margin:2px 0 0"></p><p class="status" id="fi-bMail" style="margin:2px 0 0"></p></div>
+        <button class="btn" id="fi-bClose" aria-label="Fermer" style="padding:6px 12px">×</button>
+      </div>
+      <button class="btn" id="fi-bPdf">Ré-enregistrer / partager le PDF</button>
+      <p class="err" id="fi-bErr" hidden></p>
+    </section>
+    <div id="fi-formArea">
+      <section class="card">
+        <h2>Client</h2>
+        <label>Société cliente<input id="fi-f-societe" list="in-clients" placeholder="Tape les premières lettres" autocomplete="off"></label>
+        <label>Nom du signataire<input id="fi-f-signNom" placeholder="ex. Marc Lefebvre"></label>
+      </section>
+      <section class="card">
+        <h2>Intervention</h2>
+        <div class="row">
+          <label>Date<input id="fi-f-date" type="date"></label>
+          <label>Type<input id="fi-f-type" value="Contrôle vibratoire"></label>
+        </div>
+        <label>Remarques <span class="opt">(facultatif)</span><textarea id="fi-f-rem" placeholder="ex. 6 machines contrôlées, rapport détaillé envoyé sous 5 jours."></textarea></label>
+      </section>
+      <section class="card">
+        <h2>Signatures</h2>
+        <div class="sig">
+          <span class="status" id="fi-techStatus">Technicien</span>
+          <div class="sigbox" id="fi-techBox" tabindex="0" role="button"><span class="ph">Toucher pour signer</span></div>
+        </div>
+        <div class="sig">
+          <span class="status" id="fi-cliStatus">Client</span>
+          <div class="sigbox" id="fi-cliBox" tabindex="0" role="button"><span class="ph">Toucher pour faire signer le client</span></div>
+        </div>
+      </section>
+      <p class="err" id="fi-formErr" hidden></p>
+      <button class="btn primary big" id="fi-validate">Valider et générer le PDF</button>
+      <button class="btn big fi-askval" id="fi-askVal">✉ Client absent : envoyer pour validation par mail</button>
+      <section class="card" id="fi-valBox" hidden>
+        <h2>Validation par mail</h2>
+        <p class="status">Le bon (sans signature client) part au client avec une demande de confirmation par retour de mail. Copie à ton adresse pro.</p>
+        <label>Email du client<input id="fi-valMail" type="email" inputmode="email" autocomplete="off" placeholder="prenom.nom@client.fr"></label>
+        <label>Copie à<input id="fi-valCc" type="email" inputmode="email" autocomplete="off"></label>
+        <div class="actions"><button class="btn" id="fi-valCancel">Annuler</button><button class="btn primary" id="fi-valSend">Envoyer au client</button></div>
+        <p class="err" id="fi-valErr" hidden></p>
+      </section>
+    </div>
+
+    <section class="card done-panel" id="fi-donePanel" hidden>
+      <h2>Intervention signée</h2>
+      <div><b id="fi-doneTitle" style="font-family:var(--font-display);font-size:1.25rem"></b><div class="ref" id="fi-doneRef"></div></div>
+      <p class="status ok" id="fi-saveState"></p>
+      <div class="actions">
+        <button class="btn primary" id="fi-dlPdf">Enregistrer / partager le PDF</button>
+      </div>
+      <p class="err" id="fi-dlErr" hidden></p>
+      <div id="fi-mailBlock" class="sig">
+        <span class="status">Message à joindre au PDF par mail</span>
+        <div class="mailtext" id="fi-mailText"></div>
+        <div class="actions">
+          <button class="btn" id="fi-copyMail">Copier le message</button>
+          <a class="btn" id="fi-mailLink" href="#" target="_blank" rel="noopener">Ouvrir l'appli mail</a>
+        </div>
+      </div>
+      <button class="btn" id="fi-newOne">Nouvelle intervention</button>
+    </section>
+  </div>
+
+  <!-- HISTORIQUE -->
+  <div id="fi-v-hist" hidden>
+    <div class="list" id="fi-histList">
+      <div class="empty">Les interventions signées apparaîtront ici, avec leur PDF à ré-enregistrer à tout moment.</div>
+    </div>
+  </div>
+
+  <!-- RÉGLAGES -->
+  <div id="fi-v-set" hidden>
+    <section class="card">
+      <h2>Technicien</h2>
+      <p class="status">Ces infos figurent en en-tête de chaque bon.</p>
+      <label>Votre nom<input id="fi-s-nom" placeholder="ex. Jean Dupont" autocomplete="name"></label>
+      <label>Votre société<input id="fi-s-societe" placeholder="ex. VibroControl Services" autocomplete="organization"></label>
+      <label>Téléphone <span class="opt">(facultatif)</span><input id="fi-s-tel" type="tel" placeholder="ex. 06 12 34 56 78"></label>
+      <label>Votre email <span class="opt">(reçoit chaque bon signé en PDF)</span><input id="fi-s-mail" type="email" inputmode="email" placeholder="ex. contact@masociete.fr"></label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:600;color:var(--fg)"><input id="fi-s-auto" type="checkbox" style="width:22px;height:22px;flex:none"> Envoyer automatiquement chaque bon par mail (via Gmail)</label>
+    </section>
+    <section class="card">
+      <h2>Ma signature</h2>
+      <p class="status">Signez une fois ici : elle sera reprise automatiquement sur chaque bon.</p>
+      <div class="sigbox" id="fi-mySigBox" tabindex="0" role="button"><span class="ph">Toucher pour enregistrer votre signature</span></div>
+    </section>
+    <button class="btn primary big" id="fi-saveSet">Enregistrer mes infos</button>
+    <p class="status ok" id="fi-setState" style="text-align:center"></p>
+  </div>
+</div>
+
+<!-- PAVÉ DE SIGNATURE -->
+<div id="fi-signer" hidden>
+  <h3 id="fi-sgTitle">Signature du client</h3>
+  <div class="recap" id="fi-sgRecap"></div>
+  <div class="att" id="fi-sgAtt"></div>
+  <canvas id="fi-pad"></canvas>
+  <div class="line">Signez dans le cadre avec le doigt</div>
+  <div class="actions">
+    <button class="btn" id="fi-sgCancel">Annuler</button>
+    <button class="btn" id="fi-sgClear">Effacer</button>
+    <button class="btn primary" id="fi-sgOk">Valider la signature</button>
+  </div>
+</div>
+
+  </div>
+</div>
+
+
+</div>
+<div id="irl-mode" hidden>
+<header class="irt-hd">
+  <button type="button" class="irt-ico" id="irl-exit" aria-label="Retour à COMPANION GO">‹</button>
+  <div class="irt-brand"><b>IRLOG</b><span>THERMO</span></div>
   <div class="irt-tech" id="irt-tech"></div>
   <button type="button" class="irt-menu-b irt-sync" id="irt-sync" aria-label="Synchroniser avec le Drive" title="Envoyer les IRLOG sur le Drive (COMPANION les récupère)">⟳</button>
   <button type="button" class="irt-menu-b" id="irt-menu-b" aria-label="Menu" aria-expanded="false" aria-controls="irt-menu">☰</button>
@@ -1650,10 +2030,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button type="button" class="cl-back irt-back" data-back>‹ Retour</button>
     <h2 class="irt-h">Profil technicien</h2>
     <p class="irt-muted" id="irt-pf-first" hidden>Première ouverture : renseigne ton profil. Il est gardé sur ce téléphone et accompagne chaque IRLOG exporté.</p>
-    <label>Nom *<input id="pf-nom" autocomplete="family-name" autocapitalize="characters"></label>
-    <label>Prénom *<input id="pf-prenom" autocomplete="given-name"></label>
-    <label>Téléphone<input id="pf-tel" type="tel" autocomplete="tel"></label>
-    <label>Mail *<input id="pf-mail" type="email" autocomplete="email"></label>
+    <label>Nom *<input id="ipf-nom" autocomplete="family-name" autocapitalize="characters"></label>
+    <label>Prénom *<input id="ipf-prenom" autocomplete="given-name"></label>
+    <label>Téléphone<input id="ipf-tel" type="tel" autocomplete="tel"></label>
+    <label>Mail *<input id="ipf-mail" type="email" autocomplete="email"></label>
     <fieldset class="irt-src irt-rap">
       <legend>Pour le rapport Word (gardé sur ce téléphone)</legend>
       <label>Caméra<input id="pf-camtype" autocomplete="off" placeholder="THERMACAM T540"></label>
@@ -1663,8 +2043,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <div class="irt-imgf"><span class="irt-lab">Attestation de compétence (CNPP)</span><img id="pf-att-v" alt="" hidden><div class="irt-row irt-gap"><label class="irt-btn irt-file">Photo / image<input type="file" id="pf-att" accept="image/*" hidden></label><button type="button" class="irt-btn" id="pf-att-x" hidden>Retirer</button></div></div>
       <div class="irt-imgf"><span class="irt-lab">Certificat d'étalonnage caméra</span><img id="pf-cal-v" alt="" hidden><div class="irt-row irt-gap"><label class="irt-btn irt-file">Photo / image<input type="file" id="pf-cal" accept="image/*" hidden></label><button type="button" class="irt-btn" id="pf-cal-x" hidden>Retirer</button></div></div>
     </fieldset>
-    <p class="irt-err" id="pf-err"></p>
-    <button type="button" class="irt-btn irt-pri irt-wide" id="pf-save">Enregistrer</button>
+    <p class="irt-err" id="ipf-err"></p>
+    <button type="button" class="irt-btn irt-pri irt-wide" id="ipf-save">Enregistrer</button>
   </section>
   <!-- NOUVELLE INTER -->
   <section id="irt-nouv" hidden>
@@ -1692,8 +2072,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <h2 class="irt-h">Base clients</h2>
     <p class="irt-muted">Ce que ce téléphone sait de chaque client : contact, zones et équipements, défauts du dernier passage. Partage la base dans le canal Teams pour que tes collègues en profitent, et importe la leur.</p>
     <div class="irt-row irt-gap"><button type="button" class="irt-btn" id="cl-exp">⬇ Exporter la base</button><button type="button" class="irt-btn" id="cl-imp">⬆ Importer</button></div>
-    <input type="search" class="irt-q" id="cl-q" placeholder="Rechercher un client" autocomplete="off">
-    <ul class="irt-list" id="cl-list"></ul>
+    <input type="search" class="irt-q" id="icl-q" placeholder="Rechercher un client" autocomplete="off">
+    <ul class="irt-list" id="icl-list"></ul>
   </section>
   <!-- FICHE CLIENT -->
   <section id="irt-client" hidden>
@@ -1720,6 +2100,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <details><summary>7. Installer l'appli</summary><p>Dans Chrome : menu ⋮ › « Ajouter à l'écran d'accueil ». Ouvre-la une fois avec du réseau, ensuite elle marche sans.</p></details>
   </section>
 </main>
+</div>
 <input type="file" id="irt-file" accept=".json,application/json,text/plain" hidden>
 <div class="irt-dlg" id="irt-dlg" hidden role="dialog" aria-modal="true"><div class="irt-dlg-b" id="irt-dlg-b"></div></div>
 <div class="irt-toast" id="irt-toast" hidden></div>
@@ -1754,12 +2135,347 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       </div>
     </div></div>
 <div id="thr-view" class="thr-view" hidden role="dialog" aria-modal="true" aria-labelledby="thr-title"><div class="thr-in"><button class="cl-back" id="thr-back" type="button">‹ Retour</button><div class="thr-head"><h2 class="cl-name" id="thr-title">IRLog</h2><span class="thr-sub" id="thr-sub"></span></div><div id="thr-slot"></div></div></div>
+<script>/* COMPANION GO : un seul profil pour les deux parties (repris de l'une ou l'autre) */
+try{const a=JSON.parse(localStorage.getItem("irti_prof")||"null"),b=JSON.parse(localStorage.getItem("irt_prof")||"null"),pick=o=>({nom:o.nom||"",prenom:o.prenom||"",mail:o.mail||"",tel:o.tel||""});
+  if(a&&!b)localStorage.setItem("irt_prof",JSON.stringify(pick(a)));if(b&&!a)localStorage.setItem("irti_prof",JSON.stringify(pick(b)))}catch(e){}</script>
+<script>/* ===== INTER TERRAIN : page INTER de COMPANION, hors ligne, synchronisée par le Drive ===== */
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : synchronise pour libérer de la place.");return false}}};
+const VER="2.0";
+/* Google : projet DV Terrain */
+const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu"};
+const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>iso(new Date());
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const frLong=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return s||"";const d=new Date(+m[1],+m[2]-1,+m[3]);return JOURS[d.getDay()][0].toUpperCase()+JOURS[d.getDay()].slice(1)+" "+(+m[3])+" "+MOIS[+m[2]-1]};
+const frD=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:s||""};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fileSafe=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[\\/:*?"<>|.]+/g," ").replace(/\s+/g," ").trim();
+const ACTS=[["MV","Mesures vibratoires"],["ULT","Ultrason"],["Q19","Thermographie"],["ODC","Onde de choc"],["EQUI","Équilibrage"],["MONI","Monitoring"],["ENDO","Endoscopie"],["CORR","Correction"]];
+const ACT=Object.fromEntries(ACTS);
+const BON_TYPE={MV:"Contrôle vibratoire",Q19:"Thermographie infrarouge",ULT:"Détection de fuites par ultrason",ODC:"Essais onde de choc et isolement",EQUI:"Équilibrage",ENDO:"Endoscopie",MONI:"Monitoring vibratoire",CORR:"Correction"};
+function toast(t,ms){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms||3500)}
+
+/* ---------- photos : IndexedDB ---------- */
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open("inter-terrain",1);r.onupgradeneeded=()=>r.result.createObjectStore("ph");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(m,f)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction("ph",m),s=t.objectStore("ph");const q=f(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+  return{put:(k,b)=>tx("readwrite",s=>s.put(b,k)),get:k=>tx("readonly",s=>s.get(k)),del:k=>tx("readwrite",s=>s.delete(k))}})();
+const URLS=new Map();
+async function phUrl(id){if(URLS.has(id))return URLS.get(id);const b=await IDB.get(id).catch(()=>null);if(!b)return null;const u=URL.createObjectURL(b);URLS.set(id,u);return u}
+/* photo réduite tout de suite (2000 px max) : moins de mémoire, envoi plus rapide */
+async function shrink(file){try{const bm=await createImageBitmap(file,{imageOrientation:"from-image"});const k=Math.min(1,2000/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext("2d").drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));c.width=c.height=0;return b||file}catch(e){return file}}
+
+/* ---------- données ---------- */
+let BASE=LS.get("irti_base",null),PROF=LS.get("irti_prof",null),INT=LS.get("irti_inters",[]),ENT=LS.get("irti_entries",[]),RAP=LS.get("irti_rappels",[]),FICHE=LS.get("irti_fiche",null),SYNC=LS.get("irti_sync",{});
+const saveI=()=>LS.set("irti_inters",INT),saveE=()=>LS.set("irti_entries",ENT),saveR=()=>LS.set("irti_rappels",RAP);
+const techName=()=>PROF?(String(PROF.prenom||"").trim()+" "+up(PROF.nom)).trim():"";
+const daysOf=it=>Array.isArray(it.jours)&&it.jours.length?it.jours:[it.date].filter(Boolean);
+const onDay=(it,d)=>daysOf(it).includes(d);
+const clients=()=>[...new Set(INT.map(i=>i.client).concat(ENT.map(e=>e.client)).concat((BASE&&BASE.clients||[]).map(c=>c.nom)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+const pending=()=>ENT.filter(e=>!e.sent).length+RAP.filter(r=>!r.sent).length+bons().filter(b=>!sentBons().includes(b.ref||b.createdAt)).length;
+function bons(){try{return(window.__bons&&window.__bons.all())||[]}catch(e){return[]}}
+const sentBons=()=>LS.get("irti_bons_sent",[]);
+
+/* ---------- navigation ---------- */
+const VIEWS=["home","others","plan","clients","client","profil","new","aide","inter","rappel"];let CUR="home",CUR_IT=null;const STACK=[];
+function show(v,push){VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);if(push&&CUR!==v){STACK.push(CUR);try{history.pushState({v},"")}catch(e){}}CUR=v;$("it-menu").hidden=true;$("it-home-b").hidden=v==="home"||(!PROF&&v==="profil");
+  $("it-home-b").hidden=v==="home"||(!PROF&&v==="profil");
+  ({home:drawHome,others:drawHome,plan:drawPlan,clients:drawClients,client:drawClient,profil:drawProf,new:drawNew,inter:drawInter}[v]||(()=>{}))();window.scrollTo(0,0)}
+function back(){if(!$("camv").hidden){camStop();return}if(!$("pv").hidden){$("pv").hidden=true;return}if(!$("sheet").hidden){closeSheet();return}if($("p-fin")&&!$("p-fin").hidden){closeFin();return}
+  if(!PROF){show("profil");return}const p=STACK.pop()||"home";show(p)}
+try{history.replaceState({v:"home"},"")}catch(e){}
+window.__itiPop=(()=>{const wasOverlay=!$("camv").hidden||!$("sheet").hidden||!$("pv").hidden||($("p-fin")&&!$("p-fin").hidden);back();if(!wasOverlay&&CUR!=="home")try{history.pushState({v:CUR},"")}catch(e){}});
+
+$("it-home-b").onclick=()=>{STACK.length=0;if(!$("sheet").hidden)closeSheet();if(!$("p-fin").hidden)closeFin();show("home")};
+$("it-menu-b").onclick=()=>{const m=$("it-menu");m.hidden=!m.hidden;$("it-menu-b").setAttribute("aria-expanded",String(!m.hidden))};
+document.addEventListener("click",e=>{if(!$("it-menu").hidden&&!e.target.closest(".irt-menu,#it-menu-b"))$("it-menu").hidden=true});
+$("it-menu").onclick=e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go,true)};
+
+/* dialogue maison */
+function dlg(html,btns){return new Promise(res=>{$("toast").hidden=true;const b=$("dlg-b");b.innerHTML=html;const row=document.createElement("div");row.style.cssText="display:flex;flex-direction:column;gap:8px;margin-top:6px";
+  btns.forEach(([lab,val,cls])=>{const x=document.createElement("button");x.type="button";x.className="irt-btn irt-wide "+(cls||"");x.textContent=lab;x.onclick=()=>{dlg.res=null;$("dlg").hidden=true;res(val)};row.appendChild(x)});b.appendChild(row);$("dlg").hidden=false;dlg.res=res})}
+$("dlg").onclick=e=>{if(e.target.id==="dlg"){$("dlg").hidden=true;if(dlg.res){const r=dlg.res;dlg.res=null;r(null)}}};
+
+/* ---------- profil ---------- */
+function drawProf(){$("pf-first").hidden=!!PROF;const p=PROF||{};$("pf-nom").value=p.nom||"";$("pf-prenom").value=p.prenom||"";$("pf-tel").value=p.tel||"";$("pf-mail").value=p.mail||"";$("pf-gal").checked=p.gal!==false;$("pf-err").textContent="";$("pf-google").hidden=!TOK.v}
+$("pf-save").onclick=()=>{const p={nom:up($("pf-nom").value),prenom:$("pf-prenom").value.trim(),tel:$("pf-tel").value.trim(),mail:$("pf-mail").value.trim(),gal:$("pf-gal").checked};
+  if(!p.nom||!p.prenom||!/^\S+@\S+\.\S+$/.test(p.mail)){$("pf-err").textContent="Nom, prénom et un mail valide sont nécessaires.";return}
+  const first=!PROF;PROF=p;LS.set("irti_prof",p);finProfile();head();toast(first?"Bienvenue "+p.prenom+" ! Appuie sur ⟳ pour récupérer ton planning.":"Profil enregistré",first?5000:2500);STACK.length=0;show("home")};
+$("pf-google").onclick=()=>{try{google.accounts.oauth2.revoke(TOK.v,()=>{})}catch(e){}TOK.v=null;TOK.exp=0;toast("Déconnecté de Google");drawProf()};
+function head(){$("it-tech").textContent=techName();const n=pending();$("it-sync-n").hidden=!n;$("it-sync-n").textContent=n}
+
+/* ---------- accueil ---------- */
+function card(it){const li=document.createElement("li");const d=daysOf(it),signed=isSigned(it),nE=ENT.filter(e=>e.interId===it.id).length;li.className="irt-it"+(signed?" it-done":"");
+  li.innerHTML=`<div class="irt-it-h"><b>${esc(it.client)}</b><span class="it-act">${esc(it.act||"")}</span></div><div class="irt-it-m">${esc(d.map(frLong).join(" + "))}${it.ref?" · DV "+esc(it.ref):""}</div>
+    <div class="irt-it-m">${esc(ACT[it.act]||it.act||"")}${nE?" · "+nE+" élément"+(nE>1?"s":""):""}${signed?' · <b style="color:var(--ok)">bon signé ✓</b>':""}${it.src==="manuel"?" · hors planning":""}</div>`;
+  li.tabIndex=0;li.setAttribute("role","button");li.style.cursor="pointer";li.onclick=()=>openInter(it.id);li.onkeydown=e=>{if(e.key==="Enter")openInter(it.id)};return li}
+function drawHome(){const t=today();const sorted=INT.slice().sort((a,b)=>String(daysOf(a)[0]).localeCompare(String(daysOf(b)[0]))||a.client.localeCompare(b.client));
+  const A=sorted.filter(i=>onDay(i,t)),N=sorted.filter(i=>daysOf(i)[0]>t),P=sorted.filter(i=>!onDay(i,t)&&daysOf(i)[0]<t).reverse().slice(0,10);
+  [["h-today",A],["h-next",N],["h-past",P]].forEach(([id,L])=>{const ul=$(id);ul.textContent="";L.forEach(i=>ul.appendChild(card(i)))});
+  $("h-none").hidden=!!A.length;$("h-next-t").hidden=!N.length;$("h-past-t").hidden=!P.length;$("h-onone").hidden=!!(N.length||P.length);
+  $("h-off").textContent=(SYNC.at?"Dernière synchro : "+new Date(SYNC.at).toLocaleString("fr-FR",{weekday:"short",hour:"2-digit",minute:"2-digit"})+(FICHE&&FICHE.gen?" · fiche COMPANION du "+new Date(FICHE.gen).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""):"Jamais synchronisé")+" · v"+VER;head()}
+
+/* ---------- onglets ---------- */
+
+const ACT_SHORT=a=>a||"";
+const cliOf=n=>BASE&&Array.isArray(BASE.clients)?BASE.clients.find(c=>NK(c.nom)===NK(n)):null;
+/* une inter du planning qui n'est pas encore sur le téléphone : on la crée à partir de la base */
+function ensureInter(p){let it=INT.find(i=>i.id===p.id);if(it)return it;const c=cliOf(p.client)||{};
+  it={id:p.id,client:up(p.client),act:p.act,jours:p.jours,ref:p.ref||"",adresse:c.adresse||"",contact:c.contact||{},rappels:c.rappels||[],dernierRapport:c.dernierRapport||null,statut:p.statut||"",src:"companion"};INT.push(it);saveI();return it}
+/* ---------- planning ---------- */
+function drawPlan(){const L=$("pl-list");L.textContent="";const t=today();const map=new Map();
+  (BASE&&BASE.planning||[]).forEach(p=>map.set(p.id,p));INT.forEach(i=>{if(!map.has(i.id))map.set(i.id,{id:i.id,client:i.client,act:i.act,jours:daysOf(i),ref:i.ref,statut:i.statut})});
+  const start=(()=>{const d=new Date();d.setDate(d.getDate()-7);return iso(d)})();const byDay={};
+  map.forEach(p=>(p.jours||[]).forEach(d=>{if(d>=start)(byDay[d]=byDay[d]||[]).push(p)}));
+  const ds=Object.keys(byDay).sort();$("pl-none").hidden=!!ds.length;let mo="";
+  ds.forEach(d=>{const m=d.slice(0,7);if(m!==mo){mo=m;const h=document.createElement("div");h.className="it-plm";h.textContent=MOIS[+d.slice(5,7)-1]+" "+d.slice(0,4);L.appendChild(h)}
+    const h=document.createElement("div");h.className="it-pld"+(d===t?" tdy":"");h.innerHTML=esc(frLong(d))+(d===t?' <span class="irt-tag cur">Aujourd\'hui</span>':"");if(d===t)h.id="pl-today";L.appendChild(h);
+    byDay[d].sort((a,b)=>a.client.localeCompare(b.client)).forEach(p=>{const b=document.createElement("button");b.type="button";b.className="it-pli"+(d<t?" past":"");const n=(p.jours||[]).length,k=(p.jours||[]).indexOf(d)+1;
+      b.innerHTML=`<span class="it-act">${esc(ACT_SHORT(p.act))}</span><b>${esc(p.client)}</b><small>${[n>1?"J"+k+"/"+n:"",p.ref?"DV "+esc(p.ref):""].filter(Boolean).join(" · ")}</small>`;
+      b.onclick=()=>{ensureInter(p);openInter(p.id)};L.appendChild(b)})});
+  const td=$("pl-today");if(td)setTimeout(()=>td.scrollIntoView({block:"start"}),30)}
+/* ---------- clients ---------- */
+function drawClients(){const q=NK($("cl-q").value),ul=$("cl-list");ul.textContent="";const names=new Set((BASE&&BASE.clients||[]).map(c=>c.nom));INT.forEach(i=>names.add(i.client));
+  const L=[...names].filter(n=>!q||NK(n).includes(q)).sort((a,b)=>a.localeCompare(b,"fr"));
+  if(!L.length){ul.innerHTML=`<li class="irt-empty">${q?"Aucun client trouvé":"Pas encore de clients sur ce téléphone. Appuie sur ⟳."}</li>`;return}
+  L.slice(0,300).forEach(n=>{const c=cliOf(n)||{},li=document.createElement("li");li.className="irt-cli";li.tabIndex=0;li.setAttribute("role","button");const ct=c.contact||{};
+    li.innerHTML=`<b>${esc(n)}</b><small>${esc([ct.nom?(ct.civ?ct.civ+" ":"")+ct.nom:"",c.adresse?c.adresse.split(",").pop().trim():""].filter(Boolean).join("<br>")).replace(/&lt;br&gt;/g,"<br>")}</small>`;
+    li.onclick=()=>{CUR_CLI=n;show("client",true)};ul.appendChild(li)})}
+$("cl-q").oninput=drawClients;
+let CUR_CLI=null;
+const telA=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,""))}">${esc(t)}</a>`:"",mailA=m=>m?`<a href="mailto:${esc(m)}">${esc(m)}</a>`:"";
+function drawClient(){const n=CUR_CLI,c=cliOf(n)||{nom:n},B=$("cf-body");$("cf-name").textContent=n;const ct=c.contact||{};$("cf-sub").textContent=c.adresse||"";B.innerHTML="";
+  const box=(t,html)=>{const d=document.createElement("div");d.className="it-cfb";d.innerHTML=`<h3>${t}</h3>`+html;B.appendChild(d);return d};
+  if(c.adresse)box("Adresse",`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">${esc(c.adresse)} ›</a>`);
+  const cts=[ct].concat(c.contacts||[]).filter(x=>x&&(x.nom||x.tel||x.mail));
+  if(cts.length)box("Contacts",cts.map(x=>`<div class="it-cfr"><b>${esc([x.civ,x.nom].filter(Boolean).join(" "))}</b>${x.tel?"<small>"+telA(x.tel)+"</small>":""}${x.mail?"<small>"+mailA(x.mail)+"</small>":""}</div>`).join(""));
+  if(c.commercial)box("Commercial DV",`<div class="it-cfr"><b>${esc(c.commercial.nom)}</b>${c.commercial.tel?"<small>"+telA(c.commercial.tel)+"</small>":""}${c.commercial.mail?"<small>"+mailA(c.commercial.mail)+"</small>":""}</div>`);
+  const rl=(c.rappels||[]).filter(r=>!RAP.some(x=>x.ref===r.id&&x.fait)).map(r=>r.texte).concat(RAP.filter(r=>!r.ref&&NK(r.client)===NK(n)&&!r.fait).map(r=>r.texte));
+  const rb=box("📌 Rappels",rl.length?rl.map(t=>`<div>${esc(t)}</div>`).join(""):'<small style="color:var(--muted)">Aucun rappel en cours.</small>');
+  const ab=document.createElement("button");ab.type="button";ab.className="irt-btn";ab.textContent="＋ Ajouter un rappel";ab.onclick=()=>{$("rp-client").value=n;$("rp-txt").value="";show("rappel",true)};rb.appendChild(ab);
+  const P=c.dernierRapport;if(P&&Array.isArray(P.pts)){const C={r:"#E0533F",v:"#D85BD8",o:"#F2A51E",g:"#3fae6c"};box("Dernier rapport · "+esc(frD(P.date)),P.pts.length?P.pts.map(x=>`<div class="dr-i"><i class="dr-dot" style="background:${C[x.u]||C.g}"></i><div><b>${esc(x.m)}</b>${x.o?`<span>${esc(x.o)}</span>`:""}${x.a?`<em>→ ${esc(x.a)}</em>`:""}</div></div>`).join(""):'<small style="color:var(--muted)">Aucun point relevé.</small>')}
+  const I=(c.inters||[]);if(I.length){const ib=box("Interventions","");I.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="it-cfi";b.innerHTML=`<span><span class="it-act">${esc(x.act)}</span> ${esc((x.jours||[]).map(frD).join(" + "))}</span><small>${x.ref?"DV "+esc(x.ref):""}</small>`;b.onclick=()=>{ensureInter(Object.assign({client:n},x));openInter(x.id)};ib.appendChild(b)})}
+  const N=c.notes||[];if(N.length)box("Notes des dernières inters",N.map(x=>`<div class="it-cfn${x.imp?" imp":""}"><small>${esc(frD(x.d))} · ${esc(x.act)}${x.repere?" · "+esc(x.repere):""}</small>${esc(x.texte)}${(x.tags||[]).length?" · "+esc(x.tags.join(" ")):""}</div>`).join(""));
+  if(!B.children.length)B.innerHTML='<p class="irt-muted">Pas d\'informations sur ce client pour l\'instant.</p>'}
+/* ---------- nouvelle inter hors planning ---------- */
+function drawNew(){$("nw-client").value="";$("nw-ref").value="";$("nw-date").value=today();$("nw-err").textContent="";$("nw-act").innerHTML=ACTS.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");dlCl()}
+function dlCl(){$("nw-cl").innerHTML=clients().map(c=>`<option value="${esc(c)}">`).join("")}
+$("nw-go").onclick=()=>{const c=up($("nw-client").value),d=$("nw-date").value;if(!c||!d){$("nw-err").textContent="Client et date sont nécessaires.";return}
+  const it={id:uid("tr"),client:c,act:$("nw-act").value,jours:[d],ref:$("nw-ref").value.trim(),src:"manuel",contact:{},rappels:[],created:Date.now()};INT.push(it);saveI();STACK.length=0;openInter(it.id)};
+
+/* ---------- inter ---------- */
+const curIt=()=>INT.find(i=>i.id===CUR_IT);
+function openInter(id){CUR_IT=id;show("inter",true)}
+function drawInter(){const it=curIt();if(!it){show("home");return}
+  $("i-client").textContent=it.client;$("i-meta").textContent=[ACT[it.act]||it.act,daysOf(it).map(frLong).join(" + "),it.ref?"DV "+it.ref:""].filter(Boolean).join(" · ");
+  const ok=isSigned(it);$("fin-bar").classList.toggle("ok",ok);$("fin-bar").querySelector("span").textContent=ok?"Fin d'inter · bon signé ✓":"Fin d'inter";
+  try{window.__irlBar&&window.__irlBar(it)}catch(e){}drawRappels(it);drawPI(it);drawDR(it);drawList(it)}
+function drawRappels(it){const box=$("rp-today");const K=up(it.client);const L=(it.rappels||[]).filter(r=>!RAP.some(x=>x.ref===r.id&&x.fait)).map(r=>({id:r.id,texte:r.texte,src:"c"})).concat(RAP.filter(r=>!r.ref&&up(r.client)===K&&!r.fait).map(r=>({id:r.id,texte:r.texte,src:"t"})));
+  box.hidden=!L.length;box.innerHTML=L.length?'<b style="font:700 13px var(--display);letter-spacing:.06em;color:#E8C547">📌 RAPPELS '+esc(it.client)+'</b>':"";
+  L.forEach(r=>{const d=document.createElement("div");d.style.cssText="display:flex;gap:10px;align-items:center;justify-content:space-between";d.innerHTML=`<span>${esc(r.texte)}</span>`;const b=document.createElement("button");b.type="button";b.className="irt-btn";b.style.cssText="min-height:36px;font-size:13px";b.textContent="Fait";
+    b.onclick=()=>{if(r.src==="c")RAP.push({id:uid("rf"),ref:r.id,client:it.client,texte:r.texte,fait:{at:new Date().toISOString(),interId:it.id},at:new Date().toISOString()});else{const x=RAP.find(y=>y.id===r.id);if(x){x.fait={at:new Date().toISOString(),interId:it.id};x.sent=false}}saveR();head();drawRappels(it)};d.appendChild(b);box.appendChild(d)})}
+function hh(at){const t=new Date(at);return pad(t.getHours())+"h"+pad(t.getMinutes())}
+/* ce qui a été saisi dans COMPANION pour cette inter (hier sur le PC, ou jour précédent d'une inter sur plusieurs jours) */
+function cItems(it){const mine=ENT.filter(e=>e.interId===it.id);const out=[];
+  (it.cNotes||[]).forEach(n=>{if(String(n.id||"").startsWith("t")&&mine.some(e=>"t"+e.id===n.id))return;out.push({src:"c",kind:"note",at:n.at,repere:n.repere,texte:n.texte,imp:n.imp,tags:n.tags||[],client:it.client})});
+  const cnt={};mine.filter(e=>e.kind==="photo").forEach(e=>cnt[e.name]=(cnt[e.name]||0)+1);
+  (it.cPhotos||[]).forEach(p=>{if(cnt[p.name]){cnt[p.name]--;return}out.push({src:"c",kind:"photo",at:p.at,repere:p.repere,texte:p.note,imp:p.imp,tags:p.tags||[],name:p.name,client:it.client})});return out}
+function drawPI(it){const L=ENT.filter(e=>e.interId===it.id&&e.imp).concat(cItems(it).filter(x=>x.imp)).sort((a,b)=>String(a.at).localeCompare(String(b.at)));$("pi-box").hidden=!L.length;$("pi-c").textContent=L.length;const PL=$("pi-list");PL.textContent="";
+  $("pi-h").onclick=()=>{const o=PL.hidden;PL.hidden=!o;$("pi-h").setAttribute("aria-expanded",o);$("pi-box").classList.toggle("open",o)};
+  L.forEach(x=>{const d=document.createElement("div");d.className="pi-i";d.tabIndex=0;d.setAttribute("role","button");d.innerHTML=`<small>${hh(x.at)}</small><b>${esc(x.repere||x.client)}</b><span class="pi-t">${esc(x.texte||(x.kind==="photo"?"Photo "+x.name:""))}</span>`;d.onclick=()=>{if(x.src==="c")toast("Saisi dans COMPANION");else openSheet(x)};PL.appendChild(d)})}
+function drawDR(it){const P=it.dernierRapport,B=$("dr-box");B.hidden=!(P&&Array.isArray(P.pts));if(B.hidden)return;const C={r:"#E0533F",v:"#D85BD8",o:"#F2A51E",g:"#3fae6c"};
+  const n=k=>P.pts.filter(x=>x.u===k).length,nr=n("r"),nv=n("v"),no=n("o");$("dr-d").textContent=frD(P.date);
+  $("dr-c").innerHTML=(nr?`<span class="dr-b" style="background:${C.r}">${nr}</span>`:"")+(nv?`<span class="dr-b" style="background:${C.v}">${nv}</span>`:"")+(no?`<span class="dr-b o">${no}</span>`:"")+(!nr&&!nv&&!no?`<span class="dr-b" style="background:${C.g}">✓</span>`:"");
+  const L=$("dr-list");L.innerHTML=P.pts.map(x=>`<div class="dr-i"><i class="dr-dot" style="background:${C[x.u]||C.g}"></i><div><b>${esc(x.m)}</b>${x.o?`<span>${esc(x.o)}</span>`:""}${x.a?`<em>→ ${esc(x.a)}</em>`:""}</div></div>`).join("")+(P.pts.length?"":'<div class="dr-i dr-m">Aucun point relevé.</div>')+`<div class="dr-ft"><span>${esc([P.dv?"DV "+P.dv:"",P.n?P.n+" machine"+(P.n>1?"s":""):""].filter(Boolean).join(" · "))}</span></div>`;
+  $("dr-h").onclick=()=>{const o=L.hidden;L.hidden=!o;$("dr-h").setAttribute("aria-expanded",o);B.classList.toggle("open",o)}}
+function drawList(it){const L=$("list");L.textContent="";const E=ENT.filter(e=>e.interId===it.id).concat(cItems(it)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  if(!E.length){L.innerHTML='<div class="empty">Aucune photo ni note pour l\'instant.</div>';return}
+  E.forEach(e=>{const b=document.createElement("button");b.type="button";b.className="it-row"+(e.imp?" n-imp":"");
+    const th=e.kind==="photo"?(e.src==="c"?`<span class="it-th">📷</span>`:`<img class="it-th" alt="">`):`<span class="it-th">✎</span>`;
+    const tx=e.kind==="photo"?e.name+(e.texte?" · "+e.texte:""):"Note · "+e.client+(e.repere?" · "+e.repere:"")+" : "+(e.texte||"");
+    b.innerHTML=`${th}<span class="it-tx">${esc(tx)}${(e.tags||[]).length?" · "+esc(e.tags.join(" ")):""}</span>${e.src==="c"?'<span class="it-bd it-pc">PC</span>':`<span class="it-bd${e.sent?"":" wait"}">${e.kind==="photo"?"Photo":"Note"}${e.sent?" ✓":""}</span>`}`;
+    if(e.kind==="photo"&&e.src!=="c"){const im=b.querySelector("img");phUrl(e.ph).then(u=>{if(u)im.src=u})}
+    b.onclick=()=>{if(e.src==="c")toast("Saisi dans COMPANION le "+new Date(e.at).toLocaleDateString("fr-FR"));else openSheet(e)};L.appendChild(b)})}
+
+/* ---------- photo / note ---------- */
+let SH=null;/* {e (existant) | nouveau: {kind, blob, url}} */
+const LAST=LS.get("irti_last",{});
+function nameOf(c,r,at){const d=new Date(at||Date.now());return[fileSafe(c)||"CLIENT",fileSafe(r)||"MOTEUR",d.getFullYear()+"."+pad(d.getMonth()+1)+"."+pad(d.getDate())].join(".")+".jpg"}
+function openSheet(e,nw){const it=curIt();SH=e?{e}:nw;const x=e||{};const kind=e?e.kind:nw.kind;
+  $("site").value=x.client||(it&&it.client)||"";$("tag").value=e?(x.repere||""):(LAST[it&&it.id]||"");$("note").value=x.texte||"";
+  setImp(!!x.imp);document.querySelectorAll(".qk").forEach(q=>q.setAttribute("aria-pressed",String((x.tags||[]).includes(q.dataset.q))));
+  const pv=$("preview");pv.hidden=kind!=="photo";if(kind==="photo"){if(e)phUrl(e.ph).then(u=>{if(u)pv.src=u});else pv.src=nw.url}
+  $("fname-box").hidden=kind!=="photo";$("save").textContent=e?"Enregistrer les modifications":kind==="photo"?"Enregistrer la photo":"Enregistrer la note";$("sh-del").hidden=!e;rename();
+  $("sheet").hidden=false;try{history.pushState({v:"sheet"},"")}catch(er){}setTimeout(()=>{if(kind!=="photo")$("note").focus()},50)}
+function closeSheet(){$("sheet").hidden=true;if(SH&&!SH.e&&SH.url){URL.revokeObjectURL(SH.url)}$("preview").removeAttribute("src");SH=null}
+function rename(){$("fname").textContent=nameOf($("site").value,$("tag").value,SH&&SH.e?SH.e.at:Date.now())}
+["site","tag"].forEach(id=>$(id).addEventListener("input",rename));
+const setImp=v=>{$("imp-btn").setAttribute("aria-pressed",String(v));$("imp-wrap").classList.toggle("on",v)};
+$("imp-btn").onclick=()=>setImp($("imp-btn").getAttribute("aria-pressed")!=="true");
+document.querySelectorAll(".qk").forEach(q=>q.onclick=()=>{const on=q.getAttribute("aria-pressed")!=="true";q.setAttribute("aria-pressed",String(on));
+  if(on&&(q.dataset.q==="GRS"||q.dataset.q==="NOGRS")){const o=document.querySelector(`.qk[data-q="${q.dataset.q==="GRS"?"NOGRS":"GRS"}"]`);o&&o.setAttribute("aria-pressed","false")}});
+$("sh-cancel").onclick=()=>history.back();
+$("save").onclick=async()=>{const it=curIt();if(!SH||!it)return;const vals={client:up($("site").value)||it.client,repere:$("tag").value.trim(),texte:$("note").value.trim(),imp:$("imp-btn").getAttribute("aria-pressed")==="true",tags:[...document.querySelectorAll('.qk[aria-pressed="true"]')].map(q=>q.dataset.q)};
+  if(SH.e){const e=SH.e;Object.assign(e,vals);if(e.kind==="photo")e.name=nameOf(e.client,e.repere,e.at);e.sent=false;e.maj=Date.now();saveE()}
+  else{if(SH.kind==="note"&&!vals.texte&&!vals.repere){toast("Note vide");return}
+    const e=Object.assign({id:uid("e"),kind:SH.kind,interId:it.id,at:new Date().toISOString(),by:techName(),sent:false},vals);
+    if(SH.kind==="photo"){e.ph=uid("p");e.name=nameOf(e.client,e.repere,e.at);try{await IDB.put(e.ph,SH.blob)}catch(er){toast("Photo non enregistrée : mémoire pleine ?");return}
+      if(PROF&&PROF.gal!==false){try{const a=document.createElement("a");a.href=SH.url;a.download=e.name;document.body.appendChild(a);a.click();a.remove()}catch(er){}}}
+    ENT.push(e);if(!saveE()){ENT.pop();return}if(vals.repere){LAST[it.id]=vals.repere;LS.set("irti_last",LAST)}toast(SH.kind==="photo"?"Photo enregistrée : "+e.name:"Note enregistrée")}
+  history.back();setTimeout(()=>{drawInter();head()},60)};
+$("sh-del").onclick=async()=>{const e=SH&&SH.e;if(!e)return;const v=await dlg(`<h3>Supprimer ?</h3><p>${esc(e.kind==="photo"?e.name:"Note : "+(e.texte||""))}</p>${e.sent?"<p>Déjà envoyé à COMPANION : il faudra aussi la supprimer là-bas.</p>":""}`,[["Supprimer","ok","irt-del"],["Annuler",null]]);
+  if(v!=="ok")return;ENT=ENT.filter(x=>x.id!==e.id);saveE();if(e.ph){IDB.del(e.ph).catch(()=>{});const u=URLS.get(e.ph);if(u){URL.revokeObjectURL(u);URLS.delete(e.ph)}}history.back();setTimeout(()=>{drawInter();head()},60)};
+async function onPhoto(f){if(!f)return;toast("Préparation de la photo…",1500);const b=await shrink(f);openSheet(null,{kind:"photo",blob:b,url:URL.createObjectURL(b)})}
+$("cam").onchange=async()=>{const f=$("cam").files[0];$("cam").value="";await onPhoto(f)};
+$("gal").onchange=async()=>{const fs=[...$("gal").files];$("gal").value="";if(fs.length)await onPhoto(fs[0]);if(fs.length>1)toast("Une photo à la fois : choisis les suivantes après.")};
+$("it-gal").onclick=()=>$("gal").click();
+$("it-nat").onclick=()=>$("cam").click();
+/* ---------- appareil photo intégré : pas d'appli Appareil photo, donc Android ne ferme pas la page ---------- */
+const CAM={s:null,ic:null,torch:false,caps:{},devs:[],dev:LS.get("irti_camdev","")};
+async function camStart(){const v=$("cam-v");try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}
+  const vc={width:{ideal:4032},height:{ideal:3024}};if(CAM.dev)vc.deviceId={exact:CAM.dev};else vc.facingMode={ideal:"environment"};
+  try{CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:vc})}catch(e){if(CAM.dev){CAM.dev="";LS.set("irti_camdev","");CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}})}else throw e}
+  v.srcObject=CAM.s;await v.play().catch(()=>{});const tr=CAM.s.getVideoTracks()[0];try{CAM.ic=window.ImageCapture?new ImageCapture(tr):null}catch(e){CAM.ic=null}
+  CAM.caps=tr.getCapabilities?tr.getCapabilities():{};
+  /* mise au point continue quand l'objectif le permet */
+  try{if((CAM.caps.focusMode||[]).includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+  $("cam-t").hidden=!CAM.caps.torch;$("cam-t").classList.remove("on");CAM.torch=false;
+  try{const all=await navigator.mediaDevices.enumerateDevices();CAM.devs=all.filter(d=>d.kind==="videoinput"&&!/front|avant|user|facing front/i.test(d.label))}catch(e){CAM.devs=[]}
+  $("cam-l").hidden=CAM.devs.length<2;const st=tr.getSettings?tr.getSettings():{};CAM.dev=st.deviceId||CAM.dev;
+  const k=CAM.devs.findIndex(d=>d.deviceId===CAM.dev);$("cam-info").textContent=(CAM.devs.length>1?"Objectif "+(k+1)+"/"+CAM.devs.length+" · ":"")+((st.width&&st.height)?st.width+"×"+st.height:"")+((CAM.caps.focusMode||[]).length?"":" · sans autofocus")}
+async function camOpen(){$("toast").hidden=true;$("cam-err").hidden=true;$("camv").hidden=false;$("cam-shot").disabled=true;try{history.pushState({v:"cam"},"")}catch(e){}
+  try{await camStart();$("cam-shot").disabled=false}
+  catch(e){$("cam-err").innerHTML=(e&&e.name==="NotAllowedError"?"Accès à la caméra refusé.<br>Autorise-le dans les réglages du site (cadenas dans la barre d'adresse).":"Caméra indisponible ("+esc(e&&e.name||"erreur")+").")+'<br><br><button type="button" class="irt-btn" id="cam-fb">Utiliser l\'appareil photo du téléphone</button>';$("cam-err").hidden=false;
+    const fb=$("cam-fb");if(fb)fb.onclick=()=>{history.back();setTimeout(()=>$("cam").click(),150)}}}
+function camStop(){try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}CAM.s=null;CAM.ic=null;$("cam-v").srcObject=null;$("camv").hidden=true}
+$("cam-x").onclick=()=>history.back();
+$("cam-t").onclick=async()=>{try{const tr=CAM.s.getVideoTracks()[0];CAM.torch=!CAM.torch;await tr.applyConstraints({advanced:[{torch:CAM.torch}]});$("cam-t").classList.toggle("on",CAM.torch)}catch(e){}};
+/* changer d'objectif (certains téléphones ouvrent le grand-angle, sans autofocus) */
+$("cam-l").onclick=async()=>{if(CAM.devs.length<2)return;const k=CAM.devs.findIndex(d=>d.deviceId===CAM.dev);CAM.dev=CAM.devs[(k+1)%CAM.devs.length].deviceId;LS.set("irti_camdev",CAM.dev);$("cam-shot").disabled=true;try{await camStart()}catch(e){}$("cam-shot").disabled=false};
+/* appui sur l'image : mise au point à cet endroit */
+async function focusAt(x,y){const tr=CAM.s&&CAM.s.getVideoTracks()[0];if(!tr)return false;const fm=CAM.caps.focusMode||[];const adv={};
+  if(CAM.caps.pointsOfInterest!==undefined||"pointsOfInterest" in (tr.getConstraints?{}:{}))adv.pointsOfInterest=[{x,y}];
+  if(fm.includes("single-shot"))adv.focusMode="single-shot";else if(fm.includes("continuous"))adv.focusMode="continuous";
+  try{await tr.applyConstraints({advanced:[Object.assign({pointsOfInterest:[{x,y}]},adv)]})}catch(e){try{if(adv.focusMode)await tr.applyConstraints({advanced:[{focusMode:adv.focusMode}]})}catch(e2){return false}}
+  return true}
+$("cam-v").onclick=async e=>{const v=$("cam-v"),r=v.getBoundingClientRect();const ring=$("cam-ring");ring.style.left=(e.clientX-r.left)+"px";ring.style.top=(e.clientY-r.top)+"px";ring.hidden=false;ring.classList.remove("ok");
+  await focusAt(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)));setTimeout(()=>ring.classList.add("ok"),500);setTimeout(()=>ring.hidden=true,1300)};
+$("cam-shot").onclick=async()=>{const v=$("cam-v");if(!CAM.s||!v.videoWidth)return;$("cam-shot").disabled=true;
+  /* mise au point au centre juste avant le déclenchement, puis petite pause pour éviter le flou de bougé */
+  if((CAM.caps.focusMode||[]).includes("single-shot")){await focusAt(.5,.5);await new Promise(r=>setTimeout(r,450))}else await new Promise(r=>setTimeout(r,150));
+  v.classList.remove("it-flash");void v.offsetWidth;v.classList.add("it-flash");let blob=null;
+  if(CAM.ic&&CAM.ic.takePhoto){try{blob=await CAM.ic.takePhoto()}catch(e){blob=null}}
+  if(!blob){const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));c.width=c.height=0}
+  history.back();const b=await shrink(blob);setTimeout(()=>openSheet(null,{kind:"photo",blob:b,url:URL.createObjectURL(b)}),80)};
+$("shoot").onclick=()=>{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)camOpen();else $("cam").click()};
+$("take-note").onclick=()=>openSheet(null,{kind:"note"});
+$("pv-x").onclick=()=>history.back();
+
+/* ---------- rappel ---------- */
+$("add-rappel").onclick=()=>{const it=curIt();$("rp-client").value=it?it.client:"";$("rp-txt").value="";dlCl();show("rappel",true);setTimeout(()=>$("rp-txt").focus(),50)};
+$("rp-save").onclick=()=>{const c=up($("rp-client").value),t=$("rp-txt").value.trim();if(!c||!t){toast("Client et texte sont nécessaires.");return}
+  RAP.push({id:uid("rp"),client:c,texte:t,at:new Date().toISOString(),by:techName(),origine:CUR_IT,fait:null,sent:false});saveR();toast("Rappel enregistré");head();history.back()};
+
+/* ---------- fin d'inter (bon signé) ---------- */
+const NK=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/\s+/g," ").trim();
+function isSigned(it){const k=NK(it.client),ds=daysOf(it);return bons().some(m=>NK(m.societe)===k&&ds.includes(String(m.date||"").slice(0,10)))}
+function finProfile(){/* le bon reprend le profil du technicien */try{const k="bonIntervention.v1";const p=JSON.parse(localStorage.getItem(k)||"null")||{};
+  if(PROF){if(!p.nom)p.nom=techName();if(!p.societe)p.societe="DV GROUP";if(!p.tel)p.tel=PROF.tel||"";if(!p.mail)p.mail=PROF.mail||""}localStorage.setItem(k,JSON.stringify(p))}catch(e){}}
+/* enregistrement / partage du PDF du bon */
+const DOWN={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data],{type:"application/pdf"});const f=new File([b],filename,{type:b.type||"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:filename});return}catch(e){if(e&&e.name==="AbortError"){const x=new Error("declined");x.code="declined";throw x}}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}};
+window.claude={use:async n=>n==="downloads"?DOWN:null};
+function openFin(){const it=curIt();if(!it)return;const pf=$("p-fin");pf.hidden=false;try{history.pushState({v:"fin"},"")}catch(e){}
+  /* « Mes infos » du bon : reprises du profil la première fois */
+  if(PROF&&$("fi-s-nom")&&!$("fi-s-nom").value.trim()){const sv=(id,v)=>{const el=$("fi-s-"+id);if(el){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}))}};
+    sv("nom",techName());sv("societe","DV GROUP");sv("tel",PROF.tel||"");sv("mail",PROF.mail||"");const b=$("fi-saveSet");b&&b.click();const t=$("fi-t-new");t&&t.click()}
+  const set=(id,v)=>{const el=$("fi-f-"+id);if(el&&v!=null){el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}))}};
+  const t=today(),d=daysOf(it).includes(t)?t:daysOf(it)[0];setTimeout(()=>{set("societe",it.client);set("date",d);set("type",BON_TYPE[it.act]||ACT[it.act]||"");
+    const c=it.contact||{};if(c.nom&&$("fi-f-signNom")&&!$("fi-f-signNom").value)set("signNom",[c.civ,c.nom].filter(Boolean).join(" "))},30)}
+function closeFin(){$("p-fin").hidden=true;drawInter();head()}
+$("fin-bar").onclick=openFin;
+window.__prefillFin=()=>{};window.__bonsChanged=()=>{try{head();if(CUR==="inter")drawInter()}catch(e){}};
+window.__ciInfo=cli=>{const it=INT.find(i=>NK(i.client)===NK(cli));const c=it&&it.contact||{};return{ctNom:c.nom||"",ctCiv:c.civ||"",ctMail:c.mail||"",ctTel:c.tel||"",adresse:it&&it.adresse||""}};
+
+/* ---------- Google : connexion ---------- */
+const TOK={v:null,exp:0};
+function gReady(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>res();s.onerror=()=>rej(new Error("pas de réseau"));document.head.appendChild(s)})}
+async function token(){if(TOK.v&&Date.now()<TOK.exp-60000)return TOK.v;await gReady();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:G.client,scope:G.scope,prompt:"",hint:LS.get("irti_gmail",""),
+  callback:r=>{if(r&&r.access_token){TOK.v=r.access_token;TOK.exp=Date.now()+(+r.expires_in||3600)*1000;res(TOK.v)}else rej(new Error(r&&r.error_description||r&&r.error||"connexion refusée"))},
+  error_callback:e=>rej(new Error(e&&e.type==="popup_closed"?"connexion Google annulée":"connexion Google impossible"))});c.requestAccessToken()})}
+async function gapi(path,opt){const t=await token();const r=await fetch("https://www.googleapis.com/"+path,Object.assign({},opt||{},{headers:Object.assign({Authorization:"Bearer "+t},(opt&&opt.headers)||{})}));
+  if(r.status===401){TOK.v=null;throw new Error("session Google expirée, réessaie")}if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw new Error("Drive "+r.status+(m?" : "+m:""))}return r}
+const Q=s=>encodeURIComponent(s);
+
+/* ---------- synchronisation ---------- */
+function line(t,k){const e=$("it-syncline");e.textContent=t;e.className="it-syncline"+(k?" "+k:"");e.hidden=!t}
+let BUSY=false;
+$("it-sync").onclick=async()=>{const V0=CUR;if(BUSY)return;if(!PROF){show("profil");return}if(!navigator.onLine){line("Pas de réseau : la synchro se fera plus tard. Tout reste sur le téléphone.","bad");return}
+  BUSY=true;$("it-sync").classList.add("busy");let got=0,sentN=0;
+  try{line("Connexion à Google…");await token();
+    line("Récupération du planning…");got=await pull();
+    line("Envoi des photos et notes…");sentN=await push(t=>line(t));
+    SYNC.at=Date.now();LS.set("irti_sync",SYNC);setTimeout(()=>{if(CUR==="home")askToday()},800);line(`Synchro faite ✓ · ${got} inter${got>1?"s":""} reçue${got>1?"s":""}${sentN?" · "+sentN+" élément"+(sentN>1?"s":"")+" envoyé"+(sentN>1?"s":""):""}`,"ok");setTimeout(()=>{if($("it-syncline").classList.contains("ok"))line("")},6000)}
+  catch(e){console.error(e);line("Synchro interrompue : "+e.message,"bad")}
+  finally{BUSY=false;$("it-sync").classList.remove("busy");if(VIEWS.includes(CUR)&&!["rappel","profil","new"].includes(CUR))show(CUR);head()}};
+async function pull(){const r=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in parents and name contains 'fiche-terrain-' and trashed=false`)}&orderBy=${Q("modifiedTime desc")}&pageSize=1&fields=${Q("files(id,name,modifiedTime)")}`);
+  const f=(await r.json()).files||[];if(!f.length)throw new Error("aucune fiche terrain sur le Drive pour l'instant (elle est déposée chaque matin)");
+  const j=await (await gapi(`drive/v3/files/${f[0].id}?alt=media`)).json();if(!j||!Array.isArray(j.inters))throw new Error("fiche terrain illisible");
+  FICHE={gen:j.gen||j.deposeLe||f[0].modifiedTime,from:j.from,to:j.to,name:f[0].name};LS.set("irti_fiche",FICHE);
+  try{const rb=await gapi(`drive/v3/files?q=${Q(`'${G.dir}' in parents and name contains 'base-terrain-' and trashed=false`)}&orderBy=${Q("modifiedTime desc")}&pageSize=1&fields=${Q("files(id,name,modifiedTime)")}`);const bf=(await rb.json()).files||[];
+    if(bf.length&&(!BASE||BASE.file!==bf[0].id)){const bj=await (await gapi(`drive/v3/files/${bf[0].id}?alt=media`)).json();if(bj&&Array.isArray(bj.clients)){bj.file=bf[0].id;BASE=bj;LS.set("irti_base",bj)}}}catch(e){console.warn("base",e)}
+  j.inters.forEach(x=>{const cur=INT.find(i=>i.id===x.id);const d={id:x.id,client:up(x.client),act:x.act,jours:x.jours,ref:x.ref,adresse:x.adresse,contact:x.contact||{},rappels:x.rappels||[],dernierRapport:x.dernierRapport||null,statut:x.statut,src:"companion",cNotes:x.notes||[],cPhotos:x.photos||[]};
+    if(cur)Object.assign(cur,d);else INT.push(d)});
+  /* inters de COMPANION disparues de la fiche (déplacées ou supprimées) : retirées si rien n'a été saisi dessus */
+  const ids=new Set(j.inters.map(x=>x.id));INT=INT.filter(i=>i.src!=="companion"||ids.has(i.id)||ENT.some(e=>e.interId===i.id)||daysOf(i)[0]<(j.from||""));saveI();return j.inters.length}
+/* dossier d'envoi : créé par l'appli (droit drive.file), lu par COMPANION */
+async function outDir(){let id=LS.get("irti_out","");if(id){try{const r=await gapi(`drive/v3/files/${id}?fields=id,trashed`);const j=await r.json();if(!j.trashed)return id}catch(e){}}
+  const r=await gapi("drive/v3/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"DV TERRAIN - RETOURS "+techName(),mimeType:"application/vnd.google-apps.folder"})});id=(await r.json()).id;LS.set("irti_out",id);return id}
+async function upload(dir,name,blob,mime,props){const meta={name,parents:[dir],appProperties:props||{}};const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",blob,name);
+  const r=await gapi("upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:fd});return(await r.json()).id}
+async function push(msg){const E=ENT.filter(e=>!e.sent),R=RAP.filter(r=>!r.sent),SB=sentBons(),B=bons().filter(b=>!SB.includes(b.ref||b.createdAt));if(!E.length&&!R.length&&!B.length)return 0;
+  const dir=await outDir();let n=0;
+  for(const e of E.filter(x=>x.kind==="photo"&&!x.drive)){msg(`Envoi des photos… ${++n}/${E.filter(x=>x.kind==="photo").length}`);const b=await IDB.get(e.ph).catch(()=>null);if(!b)continue;e.drive=await upload(dir,e.name,b,"image/jpeg",{interId:e.interId,entryId:e.id});saveE()}
+  msg("Envoi des notes et du bon…");
+  const pack={type:"inter-terrain-retour",v:1,at:new Date().toISOString(),tech:{nom:PROF.nom,prenom:PROF.prenom,mail:PROF.mail,tel:PROF.tel},
+    inters:INT.filter(i=>E.some(e=>e.interId===i.id)||R.some(r=>r.origine===i.id)||i.src==="manuel").map(i=>({id:i.id,client:i.client,act:i.act,jours:i.jours,ref:i.ref,src:i.src})),
+    entries:E.map(e=>{const o=Object.assign({},e);delete o.sent;delete o.ph;return o}),rappels:R.map(r=>{const o=Object.assign({},r);delete o.sent;return o}),
+    bons:B.map(b=>{const o=Object.assign({},b);return o})};
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);
+  await upload(dir,`retour-${stamp}-${fileSafe(PROF.nom)}.json`,new Blob([JSON.stringify(pack)],{type:"application/json"}),"application/json",{kind:"retour"});
+  E.forEach(e=>e.sent=true);R.forEach(r=>r.sent=true);saveE();saveR();LS.set("irti_bons_sent",SB.concat(B.map(b=>b.ref||b.createdAt)));return E.length+R.length+B.length}
+
+/* ---------- export fichier (secours, sans Google) ---------- */
+const b2d=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+$("i-exp").onclick=async()=>{const it=curIt();if(!it)return;const E=ENT.filter(e=>e.interId===it.id),ph={};for(const e of E)if(e.ph){const b=await IDB.get(e.ph).catch(()=>null);if(b)ph[e.ph]=await b2d(b)}
+  const pack={type:"inter-terrain-retour",v:1,at:new Date().toISOString(),tech:PROF,inters:[it],entries:E,rappels:RAP.filter(r=>r.origine===it.id),bons:bons().filter(b=>NK(b.societe)===NK(it.client)),photos:ph};
+  const name=`INTER_${fileSafe(it.client).replace(/ /g,"-")}_${daysOf(it)[0]}_${fileSafe(PROF.nom)}.json`,blob=new Blob([JSON.stringify(pack)],{type:"application/json"}),f=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Fichier enregistré : "+name,5000)};
+
+/* ---------- démarrage ---------- */
+finProfile();head();if(!PROF)show("profil");else{show("home");askToday()}
+/* 2 inters ou plus aujourd'hui : on demande sur laquelle on est */
+async function askToday(){const t=today(),A=INT.filter(i=>onDay(i,t)).sort((a,b)=>a.client.localeCompare(b.client));if(A.length<2)return;
+  const v=await dlg(`<h3>Sur quelle inter es-tu ?</h3><p>${A.length} inters aujourd'hui.</p>`,A.map(i=>[i.client+" · "+(ACT[i.act]||i.act||""),i.id,"irt-pri"]).concat([["Plus tard",null]]));if(v)openInter(v)}
+window.addEventListener("online",()=>CUR==="home"&&drawHome());
+
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+window.__gTok=token;window.__itiRedraw=()=>{try{if(CUR==="inter")drawInter();else if(CUR==="home")drawHome()}catch(e){}};window.__iti={INT:()=>INT,ENT:()=>ENT,RAP:()=>RAP,pull,push,setFiche:j=>{/* test */}};
+})();
+</script>
 <script>/* ===== IRLOG TERRAIN : coque hors ligne autour du module IRLOG de COMPANION ===== */
 (()=>{
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.9";
+const VER="2.0";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1804,10 +2520,10 @@ window.__itRefresh=()=>{if(!window.__thr||!window.__thr.isOpen())show("home")};
 const PAGES=["home","profil","nouv","clients","client","aide"];let CUR="home";const STACK=[];
 function show(p,push){PAGES.forEach(x=>$("irt-"+x).hidden=x!==p);if(push&&CUR!==p){STACK.push(CUR);try{history.pushState({irt:p},"")}catch(e){}}CUR=p;$("irt-menu").hidden=true;$("irt-menu-b").setAttribute("aria-expanded","false");
   ({home:drawHome,clients:drawClients,profil:drawProf,nouv:drawNouv}[p]||(()=>{}))();window.scrollTo(0,0)}
-function back(){if(!PROF){show("profil");return}const p=STACK.pop()||"home";show(p)}
+function back(){if(window.__irlExit&&!STACK.length&&(CUR==="home"||!PROF)){window.__irlExit();return}if(!PROF){show("profil");return}const p=STACK.pop()||"home";show(p)}
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>history.length>1&&STACK.length?history.back():back());
 try{history.replaceState({irt:"home"},"")}catch(e){}
-window.addEventListener("popstate",()=>{
+window.__irlPop=(()=>{
   if(window.__camOpen&&window.__camOpen()){window.__camClose();try{history.pushState({irt:CUR},"")}catch(e){}return}
   if(!$("irt-dlg").hidden){dlgClose();try{history.pushState({irt:CUR},"")}catch(e){}return}
   if(window.__thDefOpen&&window.__thDefOpen()){window.__thDefClose();try{history.pushState({irt:"thr"},"")}catch(e){}return}
@@ -1847,10 +2563,10 @@ async function drawSig(){const c=SG.c,x=c.getContext("2d");x.clearRect(0,0,c.wid
 async function saveSig(){if(SG.dirty==="clear"){await IDB.del(pKey("sig")).catch(()=>{});return}if(!SG.dirty)return;const i=await loadImg(await new Promise(r=>SG.c.toBlob(r,"image/png")));await IDB.put(pKey("sig"),await fitPng(i,"sig"))}
 window.__irtOp=()=>({nom:PROF?(String(PROF.prenom||"").trim()+" "+up(PROF.nom)).trim():"",camsn:PROF&&PROF.camsn||"",camtype:PROF&&PROF.camtype||""});
 window.__irtMedia=async()=>{const o={},M={sig:"word/media/signature.png",att:"word/media/image6.png",cal:"word/media/image7.png"};for(const k in M){const b=await IDB.get(pKey(k)).catch(()=>null);if(b)o[M[k]]=new Uint8Array(await b.arrayBuffer())}return o};
-function drawProf(){$("irt-pf-first").hidden=!!PROF;const p=PROF||{};$("pf-nom").value=p.nom||"";$("pf-prenom").value=p.prenom||"";$("pf-tel").value=p.tel||"";$("pf-mail").value=p.mail||"";$("pf-camtype").value=p.camtype||"";$("pf-camsn").value=p.camsn||"";$("pf-err").textContent="";drawSig();showPImg("att");showPImg("cal");
+function drawProf(){$("irt-pf-first").hidden=!!PROF;const p=PROF||{};$("ipf-nom").value=p.nom||"";$("ipf-prenom").value=p.prenom||"";$("ipf-tel").value=p.tel||"";$("ipf-mail").value=p.mail||"";$("pf-camtype").value=p.camtype||"";$("pf-camsn").value=p.camsn||"";$("ipf-err").textContent="";drawSig();showPImg("att");showPImg("cal");
   document.querySelector("#irt-profil [data-back]").hidden=!PROF}
-$("pf-save").onclick=async()=>{const p={nom:up($("pf-nom").value),prenom:$("pf-prenom").value.trim(),tel:$("pf-tel").value.trim(),mail:$("pf-mail").value.trim(),camtype:$("pf-camtype").value.trim(),camsn:$("pf-camsn").value.trim()};
-  if(!p.nom||!p.prenom||!/^\S+@\S+\.\S+$/.test(p.mail)){$("pf-err").textContent="Nom, prénom et un mail valide sont nécessaires.";return}
+$("ipf-save").onclick=async()=>{const p={nom:up($("ipf-nom").value),prenom:$("ipf-prenom").value.trim(),tel:$("ipf-tel").value.trim(),mail:$("ipf-mail").value.trim(),camtype:$("pf-camtype").value.trim(),camsn:$("pf-camsn").value.trim()};
+  if(!p.nom||!p.prenom||!/^\S+@\S+\.\S+$/.test(p.mail)){$("ipf-err").textContent="Nom, prénom et un mail valide sont nécessaires.";return}
   try{await saveSig()}catch(e){}const first=!PROF;PROF=p;LS.set("irt_prof",p);head();toast(first?"Bienvenue "+p.prenom+" !":"Profil enregistré");STACK.length=0;show("home")};
 function head(){$("irt-tech").textContent=PROF?techName(PROF):""}
 
@@ -1932,7 +2648,7 @@ async function exportInter(it){const o=thrData(it.id);if(!o||!countDefs(o).n){to
 const G={dir:"1_xnziD7akc2tJ-e-wcvu5TGTobdPKhyu",client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file"};
 const TOK={v:null,exp:0};
 function gReady(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>res();s.onerror=()=>rej(new Error("pas de réseau"));document.head.appendChild(s)})}
-async function token(){if(TOK.v&&Date.now()<TOK.exp-60000)return TOK.v;await gReady();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:G.client,scope:G.scope,prompt:"",hint:LS.get("irti_gmail",""),
+async function token(){if(window.__gTok)return window.__gTok();if(TOK.v&&Date.now()<TOK.exp-60000)return TOK.v;await gReady();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:G.client,scope:G.scope,prompt:"",hint:LS.get("irti_gmail",""),
   callback:r=>{if(r&&r.access_token){TOK.v=r.access_token;TOK.exp=Date.now()+(+r.expires_in||3600)*1000;res(TOK.v)}else rej(new Error(r&&r.error_description||r&&r.error||"connexion refusée"))},
   error_callback:e=>rej(new Error(e&&e.type==="popup_closed"?"connexion Google annulée":"connexion Google impossible"))});c.requestAccessToken()})}
 async function gapi(path,opt){const t=await token();const r=await fetch("https://www.googleapis.com/"+path,Object.assign({},opt||{},{headers:Object.assign({Authorization:"Bearer "+t},(opt&&opt.headers)||{})}));
@@ -1993,7 +2709,7 @@ async function prepFromFiche(){const r=await gapi(`drive/v3/files?q=${Qe(`'${G.d
 let SYB=false;
 /* nouvelle version en ligne ? (l'appli restée ouverte en mémoire ne se recharge pas toute seule) */
 async function newVersion(){if(!navigator.onLine)return false;try{const t=await (await fetch("./index.html?v="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);return !!(m&&m[1]!==VER)}catch(e){return false}}
-async function syncDrive(opt){const A=!!(opt&&opt.auto);if(SYB)return;if(!A&&await newVersion()){try{sessionStorage.setItem("irt_resync","1")}catch(e){}toast("Nouvelle version trouvée : mise à jour…",3000);try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}setTimeout(()=>location.reload(),700);return}if(!PROF){if(!A)toast("Renseigne d'abord ton profil.");return}
+async function syncDrive(opt){const A=!!(opt&&opt.auto);if(SYB)return;if(!A&&!(opt&&opt.noVersion)&&await newVersion()){try{sessionStorage.setItem("irt_resync","1")}catch(e){}toast("Nouvelle version trouvée : mise à jour…",3000);try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}setTimeout(()=>location.reload(),700);return}if(!PROF){if(!A)toast("Renseigne d'abord ton profil.");return}
   if(A&&!pending().length)return;
   if(!navigator.onLine){toast(A?"Pas de réseau : l'IRLOG partira au prochain ⟳.":"Pas de réseau : réessaie quand tu auras du réseau.",4000);return}
   if(window.__thr&&window.__thr.isOpen()){if(!A)toast("Ferme l'IRLOG ouvert avant de synchroniser.");return}
@@ -2026,12 +2742,12 @@ async function give(blob,name,title){const f=new File([blob],name,{type:blob.typ
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Fichier enregistré : "+name,5000);return true}
 
 /* ---------- base clients ---------- */
-function drawClients(){const q=up($("cl-q").value),ul=$("cl-list");ul.textContent="";const ks=Object.keys(CLI).filter(k=>!q||k.includes(q)).sort((a,b)=>a.localeCompare(b,"fr"));
+function drawClients(){const q=up($("icl-q").value),ul=$("icl-list");ul.textContent="";const ks=Object.keys(CLI).filter(k=>!q||k.includes(q)).sort((a,b)=>a.localeCompare(b,"fr"));
   if(!ks.length){ul.innerHTML=`<li class="irt-empty">${q?"Aucun client trouvé":"Base vide. Elle se remplit à chaque export, ou en important la base d'un collègue."}</li>`;return}
   ks.forEach(k=>{const c=CLI[k],li=document.createElement("li");li.className="irt-cli";li.tabIndex=0;li.setAttribute("role","button");
     li.innerHTML=`<b>${esc(k)}</b><small>${c.last?"Dernier IRLOG "+esc(fr(c.last.date))+"<br>"+esc(c.last.tech||""):"Pas encore d'IRLOG"}</small>`;
     li.onclick=()=>openCli(k);li.onkeydown=e=>{if(e.key==="Enter")openCli(k)};ul.appendChild(li)})}
-$("cl-q").oninput=drawClients;
+$("icl-q").oninput=drawClients;
 let CEK=null;
 function openCli(k){CEK=k;const c=CLI[k];$("ce-name").textContent=k;FIELDS.forEach(f=>$("ce-"+f).value=fv(c,f));
   const L=c.last;$("ce-last").innerHTML=L?`<b style="color:var(--ink)">Dernier IRLOG : ${esc(frLong(L.date))}</b><br>${esc(L.tech||"")}${L.ref?" · DV "+esc(L.ref):""}<br>${L.n||0} équipements · ${(L.zones||[]).filter(z=>z.name).length} secteur(s) · ${L.d||0} défaut${(L.d||0)>1?"s":""}`:"";
@@ -2068,7 +2784,7 @@ async function importObj(o){const t=o&&o.type;
   toast("Ce fichier n'est pas un fichier IRLOG LITE.")}
 
 /* dans l'IRLOG Terrain, le bouton retour ramène à l'accueil */
-{const bk=$("thr-back"),fx=()=>{if(bk.textContent!=="‹ Accueil")bk.textContent="‹ Accueil"};new MutationObserver(fx).observe(bk,{childList:true,characterData:true,subtree:true});fx()}
+{const bk=$("thr-back"),fx=()=>{if(bk.textContent!=="‹ Retour")bk.textContent="‹ Retour"};new MutationObserver(fx).observe(bk,{childList:true,characterData:true,subtree:true});fx()}
 /* ---------- démarrage ---------- */
 head();if(!PROF)show("profil");else show("home");
 window.addEventListener("online",()=>CUR==="home"&&drawHome());window.addEventListener("offline",()=>CUR==="home"&&drawHome());
@@ -2110,11 +2826,19 @@ $("rcam-shot").onclick=async()=>{const v=$("rcam-v");if(!CAM.s||!v.videoWidth)re
   const inp=CAM.inp;CAM.inp=null;camStop();if(!inp||!blob)return;
   try{const dt=new DataTransfer();dt.items.add(new File([blob],"photo-"+Date.now()+".jpg",{type:blob.type||"image/jpeg"}));inp.files=dt.files;inp.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){toast("Photo non transmise : "+((e&&e.message)||"erreur"))}};
 /* tout champ « prendre une photo » (capture) ouvre l'appareil intégré */
-document.addEventListener("click",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="file"||!t.hasAttribute("capture"))return;
+document.addEventListener("click",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="file"||!t.hasAttribute("capture")||!t.closest("#thr-view,#irl-mode"))return;
   if(t.__native){t.__native=false;return}if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;e.preventDefault();camOpen(t)},true);
+/* COMPANION GO : IRLOG d'une inter du planning (ouvert depuis la page de l'inter) */
+async function openFor(x){let it=INTERS.find(i=>i.id===x.id);const d=(x.jours||[]).slice().sort().find(v=>v>=isoToday())||(x.jours||[])[0]||isoToday();
+  if(!it){it={id:x.id,client:up(x.client),date:d,ref:x.ref||"",created:Date.now(),tech:PROF?techCode(PROF):"",src:"companion"};INTERS.push(it);saveI();seedInfo(it);if(!cliGet(it.client))cliSet(it.client,{});if(x.adresse)cliSet(it.client,{adresse:x.adresse})}
+  const meta={client:it.client,date:fr(it.date),d0:it.date,d1:it.date},o=thrData(it.id);
+  if(!o||!countDefs(o).n){let n=0;try{n=await fromBase(it,meta);if(n)toast(n+" équipements du dernier IRLOG",3500)}catch(e){}
+    if(!n&&navigator.onLine){try{toast("Recherche du dernier rapport thermo de "+it.client+"…",4000);const w=await lastQ19(it.client);if(w){n=await window.__thr.importDocx(it.id,meta,await getDocx(w));if(n)toast(n+" équipements de « "+w.name+" »",4500)}else toast("Aucun rapport thermo de "+it.client+" sur le Drive : IRLOG vierge.",4500)}catch(e){toast("Rapport non récupéré : "+((e&&e.message)||"erreur"),4500)}}}
+  if(!window.__thr.isOpen())window.__thr.open(it.id,meta,!thrData(it.id));try{history.pushState({irt:"thr"},"")}catch(e){}}
+window.__irl={openFor,sync:o=>syncDrive(o),newVersion,count:id=>{const o=thrData(id);return o?countDefs(o):null}};
 window.__irt={importObj,mergeBase,CLI:()=>CLI,INTERS:()=>INTERS};
 /* après une mise à jour lancée par ⟳ : on enchaîne la synchro */
-try{if(sessionStorage.getItem("irt_resync")){sessionStorage.removeItem("irt_resync");setTimeout(()=>{toast("Appli à jour : v"+VER,2500);syncDrive()},1200)}}catch(e){}
+try{if(sessionStorage.getItem("irt_resync")){sessionStorage.removeItem("irt_resync");setTimeout(()=>{toast("Appli à jour : v"+VER,2500);(window.__cgoSync||syncDrive)()},1200)}}catch(e){}
 })();
 </script>
 <script>
@@ -3026,5 +3750,412 @@ $("th-add").onclick=()=>open();$("th-add2").onclick=()=>open();$("th-veil").oncl
 $("th-clear").onclick=()=>{if(!clr){clr=true;$("th-clear").textContent="Confirmer : tout effacer ?";return}Z=[];lastZ=-1;sel=null;save();draw()};
 const bk=$("cf-th-back"),old=bk.onclick;bk.onclick=e=>{if(S){close();return}old&&old.call(bk,e)};
 draw();})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById("fi-"+id);
+const LS="bonIntervention.v1";
+let profile={nom:"",societe:"",tel:"",mail:"",signature:null};
+let cur={tech:null,cli:null};
+let lastMission=null;
+let missions=[];
+let db=null, profRef=null, missCol=null, downloads=null, mcp=null, fileArgs=null;
+const AND=window.Android||null, canShare=!!(AND&&AND.shareFile);
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(b);});}
+/* historique local (APK / hors ligne) : même interface que la base partagée */
+function localCollection(){
+  const KEY="bonIntervention.missions";let list=[],cb=null;
+  try{list=JSON.parse((AND&&AND.storeGet?AND.storeGet(KEY):localStorage.getItem(KEY))||"[]");}catch(e){list=[];}
+  const persist=()=>{const s=JSON.stringify(list);if(AND&&AND.storeSet){if(AND.storeSet(KEY,s)!=="ok")throw{code:"stockage"};}else localStorage.setItem(KEY,s);};
+  const emit=()=>{list.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));cb&&cb({docs:list.map(m=>({data:()=>m}))});};
+  return{
+    doc(ref){return{
+      async set(m){list=list.filter(x=>x.ref!==ref);list.push(m);persist();emit();},
+      async update(p){const m=list.find(x=>x.ref===ref);if(m){Object.assign(m,p);persist();emit();}},
+      async delete(){list=list.filter(x=>x.ref!==ref);persist();emit();}
+    };},
+    orderBy(){return this;},limit(){return this;},
+    onSnapshot(f){cb=f;emit();return()=>{cb=null;};}
+  };
+}
+
+/* ---------- utilitaires ---------- */
+const pad2=n=>String(n).padStart(2,"0");
+function todayISO(){const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+function frDate(iso){if(!iso)return"";const [y,m,d]=iso.split("-");return d+"/"+m+"/"+y;}
+function clean(s){return String(s||"").replace(/[’‘]/g,"'").replace(/[“”«»]/g,'"').replace(/[–—]/g,"-").replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/…/g,"...").trim();}
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||"null");}catch(e){return null;}}
+function lsSet(v){try{localStorage.setItem(LS,JSON.stringify(v));}catch(e){}}
+function fileSafe(s){return clean(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"client";}
+
+/* ---------- onglets ---------- */
+function show(v){
+  ["new","hist","set"].forEach(k=>{$("v-"+k).hidden=k!==v;$("t-"+k).setAttribute("aria-selected",k===v);});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("#p-fin nav.subtabs button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.v)));
+
+/* ---------- pavé de signature ---------- */
+const canvas=$("pad"),ctx=canvas.getContext("2d");
+let strokes=[],drawing=null,onSigned=null;
+function sizePad(){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);redraw();}
+function drawStroke(c,pts,scale,ox,oy){
+  c.strokeStyle="#16306b";c.lineCap="round";c.lineJoin="round";c.lineWidth=2.6*scale;
+  const P=p=>[(p[0]-ox)*scale,(p[1]-oy)*scale];
+  c.beginPath();
+  if(pts.length===1){const[a,b]=P(pts[0]);c.arc(a,b,1.4*scale,0,7);c.fillStyle="#16306b";c.fill();return;}
+  let [x0,y0]=P(pts[0]);c.moveTo(x0,y0);
+  for(let i=1;i<pts.length-1;i++){const[a,b]=P(pts[i]),[e,f]=P(pts[i+1]);c.quadraticCurveTo(a,b,(a+e)/2,(b+f)/2);}
+  const[l1,l2]=P(pts[pts.length-1]);c.lineTo(l1,l2);c.stroke();
+}
+function redraw(){ctx.clearRect(0,0,canvas.width,canvas.height);strokes.forEach(s=>drawStroke(ctx,s,1,0,0));}
+function pt(e){const r=canvas.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+canvas.addEventListener("pointerdown",e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);drawing=[pt(e)];strokes.push(drawing);redraw();});
+canvas.addEventListener("pointermove",e=>{if(!drawing)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(ev=>drawing.push(pt(ev)));redraw();});
+["pointerup","pointercancel","pointerleave"].forEach(t=>canvas.addEventListener(t,()=>{drawing=null;}));
+/* un changement de taille (clavier qui se ferme, barre du navigateur) ne doit pas effacer la signature */
+window.addEventListener("resize",()=>{if(!$("signer").hidden)sizePad();});
+function exportSig(){
+  const all=strokes.flat();if(all.length<4)return null;
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+  all.forEach(([x,y])=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y);});
+  const pad=6,w=x2-x1+pad*2,h=y2-y1+pad*2,scale=Math.min(2,520/w);
+  const c=document.createElement("canvas");c.width=Math.ceil(w*scale);c.height=Math.ceil(h*scale);
+  const cx=c.getContext("2d");strokes.forEach(s=>drawStroke(cx,s,scale,x1-pad,y1-pad));
+  return{src:c.toDataURL("image/png"),w:c.width,h:c.height};
+}
+function openSigner(title,recap,att,cb){
+  try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+  $("sgTitle").textContent=title;$("sgRecap").textContent=recap;$("sgAtt").textContent=att;
+  $("sgAtt").hidden=!att;strokes=[];onSigned=cb;$("signer").hidden=false;
+  document.body.style.overflow="hidden";requestAnimationFrame(sizePad);
+}
+function closeSigner(){$("signer").hidden=true;document.body.style.overflow="";}
+$("sgCancel").onclick=closeSigner;
+$("sgClear").onclick=()=>{strokes=[];redraw();};
+$("sgOk").onclick=()=>{const s=exportSig();if(!s){$("sgOk").textContent="Signez d'abord dans le cadre";setTimeout(()=>$("sgOk").textContent="Valider la signature",1600);return;}closeSigner();onSigned&&onSigned(s);};
+
+function paintBox(box,sig,ph){box.innerHTML="";if(sig){const i=new Image();i.src=sig.src;i.alt="Signature";box.appendChild(i);box.classList.add("done");}else{const s=document.createElement("span");s.className="ph";s.textContent=ph;box.appendChild(s);box.classList.remove("done");}}
+function bindBox(box,fn){box.addEventListener("click",fn);box.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}});}
+
+/* ---------- formulaire ---------- */
+const F=k=>{const e=$("f-"+k);return e?e.value.trim():"";};
+/* signataire avec sa civilité (M. / Mme), reprise de la fiche client si elle n'est pas tapée */
+function signFull(){const n=F("signNom");if(!n)return "";if(/^(M\.|Mme|Mr|Mlle)\s/i.test(n))return n;
+  const c=window.__civFor?window.__civFor(F("societe"),n):"";return c?c+" "+n:n}
+function attestation(){
+  const s=signFull()||"le représentant du client",soc=F("societe")||"la société cliente";
+  const acc=/^(Mme|Mlle)\s/i.test(s)?"e":/^(M\.|Mr)\s/i.test(s)?"":"(e)";
+  return "Je soussigné"+acc+" "+s+", pour "+soc+", atteste que l'intervention de "+(F("type")||"contrôle").toLowerCase()+" a été réalisée le "+frDate($("f-date").value)+" et que la mission est terminée.";
+}
+function refreshSigStatus(){
+  $("techStatus").textContent="Technicien"+(profile.nom?" — "+profile.nom:"")+(cur.tech?" · signé":"");
+  $("cliStatus").textContent="Client"+(F("signNom")?" — "+F("signNom"):"")+(cur.cli?" · signé":"");
+  $("techStatus").className="status"+(cur.tech?" ok":"");$("cliStatus").className="status"+(cur.cli?" ok":"");
+}
+["signNom","societe"].forEach(k=>$("f-"+k).addEventListener("input",refreshSigStatus));
+bindBox($("techBox"),()=>openSigner("Signature du technicien",profile.nom||"",
+  "",s=>{cur.tech=s;paintBox($("techBox"),s);refreshSigStatus();}));
+bindBox($("cliBox"),()=>{
+  const recap=[F("societe"),F("site"),frDate($("f-date").value)].filter(Boolean).join(" · ");
+  openSigner("Signature du client"+(F("signNom")?" : "+F("signNom"):""),recap,attestation(),s=>{cur.cli=s;paintBox($("cliBox"),s);refreshSigStatus();});
+});
+function resetForm(){
+  ["societe","signNom","rem"].forEach(k=>$("f-"+k).value="");
+  $("f-date").value=todayISO();$("f-type").value="Contrôle vibratoire";
+  cur={tech:profile.signature||null,cli:null};
+  paintBox($("techBox"),cur.tech,"Toucher pour signer");paintBox($("cliBox"),null,"Toucher pour faire signer le client");
+  $("formErr").hidden=true;$("formArea").hidden=false;$("donePanel").hidden=true;refreshSigStatus();
+  window.__prefillFin&&window.__prefillFin(true);
+}
+
+/* ---------- PDF ---------- */
+const DV_LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEsASwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5Dooor6A88KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD0j4V/A7x38Y4tVk8Fx6Y40toluftt15GDIGK7flOfuNn8K9E/wCGIvjp/wA+/hr/AMGh/wDjderf8E9v+PH4hf8AXXT/AP0GevtivPrYqcJuKOiFJON2fmj/AMMRfHT/AJ9/DX/g0P8A8bo/4Yi+On/Pv4a/8Gh/+N1+l1FZfXahXsYn5o/8MRfHT/n38Nf+DQ//ABuj/hiL46f8+/hr/wAGh/8AjdfpdRR9dqB7GJ+aP/DEXx0/59/DX/g0P/xuj/hiL46f8+/hr/waH/43X6XUUfXagexifmj/AMMRfHT/AJ9/DX/g0P8A8bo/4Yi+On/Pv4a/8Gh/+N1+l1FH12oHsYn5o/8ADEXx0/59/DX/AIND/wDG6P8AhiL46f8APv4a/wDBof8A43X6XUUfXagexifmj/wxF8dP+ffw1/4ND/8AG6P+GIvjp/z7+Gv/AAaH/wCN1+l1FH12oHsYn5o/8MRfHT/n38Nf+DQ//G6P+GIvjp/z7+Gv/Bof/jdfpdRR9dqB7GJ+aP8AwxF8dP8An38Nf+DQ/wDxuj/hiL46f8+/hr/waH/43X6XUUfXagexifmj/wAMRfHT/n38Nf8Ag0P/AMbo/wCGIvjp/wA+/hr/AMGh/wDjdfpdRR9dqB7GJ+NHjrwN4j+HHju88I+K7RLbU7TYziN98bqyhldGwNykHr6gjqDXOV+i/wC2l8Hv+Ez+GSfEHRLQvrfhyNmuFjXLXFjnMg9zGf3g9t471+dFd9Cr7SNzCceV2CiiitiAooooAKKKKACiiigAooooAKKKKACiiigAooooA+4v+Ce3/Hj8Qv8Arrp//oM9fbFfE/8AwT2/48fiF/110/8A9Bnr7Yrx8V/FZ2UvhQUUUVzmgUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFADZY45oWilRXRwVZWGQwPUEdxX5TftIfCKT4Q/Gu70yygZfD+pbr7SX7LEW+aHPrGx2/7pQ96/VuvE/wBqb4baV8Q/2edXmupre01DQoZNWsb2c7VjaNCXRm7K6Aqffae1dGGq8k/JmdWPMj8saKAcgHBGRnBor2DjCiiigAooooAKKKKACiiigAooooAKKKKACiiigD1v4K/tA+J/gdDrcfh3RNI1Iau0LTHUDINnlBwNuxh13nOfQV6t/wAN9/Ez/oS/Cf8A31cf/F18nUVlKhCTu0UpyWiZ9ZL+358Sg3z+CfChHoHuB/7NXQ6N/wAFBNQRwviH4ZW8i9307UypH0WSPB/76r4soqXhqT6Fe1l3P028F/tmfBXxXNHa6jql74Xu3wAmtQbIix7CZCyD6sVr32yvrLUrCK+0+7gu7WZd8U8EgkSRfVWGQR9K/Eyu/wDhh8Z/iD8I9YW68Ia1IlmXDT6TckyWdx67o8/Kf9pcN71z1MEt4MuNfufr3RXknwN+P/hP42eHXaw/4lviC0QNfaNM4Z4x08yNuPMiJ43AZB4YA4z63XBKLi7M6E01dBRRRUjPHP2jvid44+EfwztvGXhDRdJ1W2iu1t9RS/EpMKScRyLsYcb8Kc/31r5Y/wCG+/id/wBCZ4S/8mP/AI5X3d4y8LaZ438Aax4S1mPfY6paSWsvGSoYYDD3U4Ye4Ffjt4m8Pan4S8Z6r4X1mPy9Q0y6ktJx2LI2Nw9iMMPYiu/CQpzTUlqjCq5Rd0fTf/DffxO/6Ezwj/5Mf/HKP+G+/id/0JnhH/yY/wDjlfJ9Fdf1en/KY+0l3PrD/hvv4nf9CZ4R/wDJj/45R/w338Tv+hM8I/8Akx/8cr5Poo+r0/5Q9pLufXFh+3b8W9U1W10zTvAnhS4vLuZLe3hT7STJI7BVUfP3JAr74006gdGtDq32f7f5KfafswIi8zaN+zOTtznGecV+d37Enwy/4Sz4zz+ONRt9+meGUDw7hkPeSAiP/vhNz+xKV+jdefilCMuWKOildq7CiiiuU1Cvkj9un4nf2H8OdP8Ahpptxtvdeb7TfBTylnG3Cn/fkAH0R6+sbu6t7GwmvbuZILeCNpZZXOFRVGSxPYAAmvyG+MnxEuPin8a9c8ZyM4tbmbyrGNv+WVrH8sS47Er8x93aurCU+ad3sjKtKyscJRRRXrHIFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAG14T8V6/wCB/Gen+KvDGoPY6pYS+ZDMvIPqjD+JGGQynqDX6yfB74n6V8XfhLp3jHTFEMsoMN7absm1uVx5kZPccgg91ZT3r8ga+pv2GviBNoHxsvPAtzMfsHiK2Z4kJ4W6hUspH+9H5gPrtX0rlxdJShzdUa0pWdj9FKKKK8k6wr4C/bt+Gv8AZPjvSvidp1vi11hBYagVHC3Ma5jc/wC/GCv/AGy96+/a4L4zfDy3+KXwS17wbIEFzcweZZSt/wAsrlPnibPb5gAfYmtqFT2c0yJx5lY/IKipLi3uLS7ltbuF4LiF2ilicYaN1JDKfcEEfhUde0cQUqqzMFRGdicBVGSx7Ae5pK97/ZG+GX/Cwv2hbPUL638zR/DgXU7rcMq8obEEZ7cuN+PSM1M5KEXJjirux93fs9/DRfhV8A9F8OTxKmqSp9u1Nh1NzKAXH/ARtQeyV6jR2orwpScndnclZWCiikZgqFmIAHJJ7UhnzP8Atq/E7/hDvggvg7TrnZqvidmtm2Nho7RcGZvbdlY/+Bt6V+b1eq/tFfExvip8f9Y162nMmk2jf2dpYzx9niJG8f77l3+jD0ryqvZw9P2cEupxVJc0gooorcgKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACu2+DurSaF+0J4I1WNiph1y0DYPVXlWNh+KuRXE11nwv0+XVfjj4N06EZefXLJAP+26E/oDUy+F3Gtz9jR0paQdKWvBO8KO1FFAH5o/tmfDQ+Cfj8/iWxt9mleKEa+UqMKl0uBOv4kpJ/wADPpXznX6o/tSfDM/Ev9nfVbeyt/N1jSP+Jrp+B8zPGp3xj/fjLrj12+lflcCCARyCMivXwtTnh5o46sbSAkAEk4A5J9K/UX9k34Yn4cfs9WE1/beVrWvEarfbhhkDqPKiP+7HtyOzM1fCP7OfwzPxT/aB0fQ7mAy6TZt/aWp8ZXyIiDsP++5RPox9K/WJQFUAAADsKxxtTaCNKEftC0UUV5x0BXgv7W/xPPw6/Z9vLOwufK1rxCTpdntOGRGX99KP92PIB7M6170eBX5b/tX/ABO/4WP+0Lfw2Nx5ui6Bu0uy2nKuyt++lHb5pARnuI1row1PnnrsjOrLlieGgAAADAHAHpRRRXsHGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAV9C/sZeCJfFX7TVlrMkJax8OW76jK5HHmsDFCufXczN/2zNfP9tbXF5eQ2lpby3FxM6xRQxKWeR2OFVQOSSSAB6mv1P/AGaPg5/wp74ORWWpRx/8JFqjC91V1Odj4wkIPcRrx7sXPeubFVFCFurNKUbyPZugxRRRXkHYFFFFAARkYr8of2k/hr/wrD9obWdJtbfytJ1Bv7U03AwohlYlkH+44dfoF9a/V6vEf2ifgNb/ABrs/C3lvHb3Omaon2mYnazWEhAuEHq2FVl9x710Yar7OeuxnVhzLQ5P9in4Zf8ACIfBBvGOoW+zVPE7rcruXDJaJkQr7bstJ/wNfSvpqoLO0trDT4LGygSC2gjWKKJBhURRhVA9AABU9ZVJucnJlxVlYKKKKgZ5J+0j8Tv+FWfs/wCrazaTiPWL0f2dpgzyJ5ARvH+4od/+Aj1r8oPxJ9yck/WvpH9s/wCJ3/Ca/HY+FdPuN+k+F1a0wp+V7tsGdv8AgOFj+qt6183V6+Fp8kLvdnJVleQUUUV0mQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRXWeDPhl4++IaXr+CPCt9ra2JQXJtSn7ovnbncw67W6eldT/wAM0/Hn/ol2t/nD/wDHKlzitGxqLfQ8qor1dP2Z/j07hR8L9ZBP954APzMldDpH7HPx91SRBN4VstLjY/6zUNShXH1WMu36VLqwX2kPkl2PB6v6Joes+JNfttE8P6Xd6nqVy22G0tIzJI59gO3qTwO5FfZngr9gJhPHcfEPx0GjBBay0KEjcPTz5R/JPxr6s+H3wo8AfC7SGsPBXhu107zFAmucGS4n/wCukrZZvpnA7AVhUxkI/DqaRot7niH7Nf7Klv8ADWaDxv49W3vfFm3NtaoRJDpmRyQ3R5sHBccLyFzyx+oqKK82dSU3zSOmMVFWQUUUVAwooyD0ooAKKKKACiiigArz742fEe3+FXwQ1zxg7IbyGHybCJv+Wt1J8sS47gMdx9lNeg1+en7cnxO/4SH4oWPw40243WHh9fPvAp4e8kXgH12RkD6yN6VtQp+0mkRUlyq58qTzz3V3LdXUzzzzO0ssrnLSOxJZj7kkn8ajoor2jiCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAPuH/gnuAbH4hZH/LXT/wD0GevtjA9BXxR/wT2/48fiF/110/8A9Bnr7Yrx8V/FZ2UvhQmB6CloornNAooooAKKKKACvHP2gvj1onwV8EFkaG98UX8bDTNMLdT086XHKxKfxY/KO5HMfHv9q3wt8Lbe58O+GHt9f8XgFDbo263sT6zsDyw/55g7j32jmvzm8UeKNf8AGniy88TeKNUn1LVbx981zMeT6KAOFUDgKMADpXZh8M5+9LYxqVbaI+1/2JPjBqniTXPFfgvxXqst9qd1O2vW1xO3zSFyFuFHoAfLYKOAGbHAr7Mr8c/hd46uvhr8YNA8bWpcjTrpXuI0PMsDfLMn4ozfjiv2Esb211LTLfULGdJ7W5iWaGVDkSIwDKw9iCDSxlPlndbMdGV1YsUUUVyGoUUUUAcp8SvHOn/Df4U65411LDRabbNKkROPOlPyxxj3Zyq/jX4+6vq2o694gvtc1e4a41C/uJLq5mb+OR2LMfzJ/CvsH9vD4nfa9c0j4U6ZcZiswuqaoFPWRgRBGfopZyP9pDXxjXq4Onyw5n1OWtK7sFFFFdZiFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAfcX/AAT2/wCPH4hf9ddP/wDQZ6+2K/L79nL9oaw+BNv4jjvfC13rZ1h7dlNvcpD5XlCQHO4HOfM/Svc/+Hg2h/8ARMNW/wDBlF/8RXmV6FSVRtI6adSKik2fZ1FfGB/4KDaJjj4X6qT76nF/8RWbqH/BQedoyNK+Fao3ZrvV8j8li/rWX1Wr2L9rHufcNIWABJPAr849e/bq+MGpxmPR9N8NaGO0kVs9zIPxkfb/AOO1434u+MvxU8dq8firx5rV9buctaLP5EB/7ZR7VP4g1pHBTe7sS60eh+knxE/aX+EPw3SWDVPFEOpamn/ML0gi6nz6NtO1P+BsK+MPi3+2N8RPiDFPo/hcN4Q0OQFGW0l3Xk6ns8wxsB/uoB/vGvnAAKMKAB6AYpa66eFhDXdmMqsmBOSSepOT7miiiukzCv0n/Yr+I3/CYfAEeF72ffqXhiUWR3HLNbNloG/Abo/+2dfmxXqnwB+Mc3wU+Kb+JJLG41HTbq0ezvbKB1R5BkMjKW4yrgdezN61hiKftIWW5dOXLI/Waivjv/h4F4S/6J14h/8AAq3/AMaP+HgXhL/onXiH/wACrf8Axrzfq1XsdPtY9z7ErF8XeJ9L8GeBdW8V61L5dhplrJdTHPJVRnaPcnAA9SK+Vf8Ah4F4S/6J14h/8Crf/GvJv2gf2sYvi/8ADSHwb4e8PajolrLdLPfvdTxuZ0TlIwEPTfhjn+6KqGFm5JNaCdWNtD588XeKNU8a+PNX8W60+6/1S6e7mGeELHhB7Ku1R7KKxaKK9dK2iOQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==";
+function buildPdf(m){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",compress:true});
+  const W=210,L=18,R=W-18;let y=20;
+  const t=m.tech||{};
+  try{doc.addImage(DV_LOGO,"JPEG",L,y-7,16,16)}catch(e){}const TX=L+20;
+  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(15,95,116);
+  doc.text(clean(t.societe||"")||" ",TX,y);
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(80,90,98);
+  const coord=[t.nom,t.tel,t.mail].map(clean).filter(Boolean).join("  ·  ");
+  if(coord)doc.text(coord,TX,y+5.5);
+  doc.setFont("courier","normal");doc.setFontSize(9);doc.text("Réf. "+m.ref,R,y,{align:"right"});
+  y+=12;doc.setDrawColor(15,95,116);doc.setLineWidth(.6);doc.line(L,y,R,y);
+  y+=12;doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(27,35,41);
+  doc.text("Bon de fin d'intervention",L,y);
+  y+=7;doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.setTextColor(80,90,98);
+  doc.text(clean(m.type)+" - le "+frDate(m.date),L,y);
+  y+=10;
+  function block(title,rows){
+    doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(93,106,116);doc.text(title.toUpperCase(),L,y);y+=2.5;
+    doc.setDrawColor(211,217,222);doc.setLineWidth(.3);doc.line(L,y,R,y);y+=6;
+    rows.forEach(([k,v])=>{if(!v)return;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(93,106,116);doc.text(k,L,y);
+      doc.setTextColor(27,35,41);doc.setFontSize(11);const lines=doc.splitTextToSize(clean(v),R-L-45);doc.text(lines,L+45,y);y+=lines.length*5.2+1.8;});
+    y+=5;
+  }
+  block("Client",[["Société",m.societe],["Site / usine",m.site],["Signataire",m.signNom+(m.signFct?" ("+m.signFct+")":"")],["Email",m.email]]);
+  block("Intervention",[["Type",m.type],["Date",frDate(m.date)],["Technicien",t.nom],["Remarques",m.rem]]);
+  doc.setFont("helvetica","italic");doc.setFontSize(10.5);doc.setTextColor(27,35,41);
+  const att=doc.splitTextToSize(clean(m.attestation),R-L);doc.text(att,L,y);y+=att.length*5.2+8;
+  const bw=(R-L-10)/2,bh=42;
+  [[L,"Le technicien",t.nom,m.sigTech],[L+bw+10,"Le client",m.signNom,m.sigCli]].forEach(([x,lab,nom,sig])=>{
+    doc.setDrawColor(190,198,204);doc.setLineWidth(.3);doc.roundedRect(x,y,bw,bh+14,2,2);
+    doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(93,106,116);doc.text(lab,x+4,y+6);
+    doc.setFont("helvetica","normal");doc.setTextColor(27,35,41);doc.text(clean(nom||""),x+4,y+11);
+    if(sig){const mw=bw-8,mh=bh-12;let w=mw,h=w*sig.h/sig.w;if(h>mh){h=mh;w=h*sig.w/sig.h;}
+      doc.addImage(sig.src,"PNG",x+(bw-w)/2,y+14+(mh-h)/2,w,h,undefined,"FAST");}
+    else if(m.valReq&&lab==="Le client"){doc.setFont("helvetica","italic");doc.setFontSize(9.5);doc.setTextColor(93,106,116);
+      const vt=m.valOk?"Validation reçue par mail le "+frDate(m.valOk.at)+(m.valOk.from?" de "+m.valOk.from:"")+(m.valOk.txt?" : « "+String(m.valOk.txt).slice(0,160)+" »":"."):"Validation demandée par mail le "+m.signedAt+" : la réponse du client vaut accord.";
+      doc.text(doc.splitTextToSize(clean(vt),bw-8),x+4,y+20)}
+    doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(93,106,116);doc.text(m.valReq&&lab==="Le client"?(m.valOk?"Validé par mail le "+frDate(m.valOk.at):"En attente de confirmation"):"Signé le "+m.signedAt,x+4,y+bh+10);
+  });
+  doc.setFontSize(8);doc.setTextColor(140,150,156);
+  doc.text("Document généré électroniquement le "+m.signedAt+" - Réf. "+m.ref,W/2,287,{align:"center"});
+  return doc.output("blob");
+}
+function pdfName(m){return "Bon_intervention_"+m.date+"_"+fileSafe(m.societe)+".pdf";}
+async function savePdf(m,errEl){
+  errEl.hidden=true;errEl.className="err";
+  if(!downloads&&AND&&AND.saveFile){
+    try{const r=AND.saveFile(await blobB64(buildPdf(m)),pdfName(m),"application/pdf");
+      if(r!=="ok"){errEl.textContent=r;errEl.hidden=false;}
+      else{errEl.textContent="PDF enregistré dans Téléchargements › Bons : "+pdfName(m);errEl.className="status ok";errEl.hidden=false;}}
+    catch(e){errEl.textContent="Le PDF n'a pas pu être créé.";errEl.className="err";errEl.hidden=false;}
+    return;
+  }
+  if(!downloads){errEl.textContent="L'enregistrement de fichiers n'est pas disponible dans cette vue. Ouvrez la page dans l'appli Claude ou sur claude.ai.";errEl.hidden=false;return;}
+  try{await downloads.save({filename:pdfName(m),data:buildPdf(m)});}
+  catch(e){if(e&&e.code==="declined")return;errEl.textContent=e&&e.code==="rate_limited"?"Une fenêtre d'enregistrement est déjà ouverte, réessayez dans un instant.":"Le PDF n'a pas pu être enregistré ("+((e&&e.code)||"erreur")+").";errEl.hidden=false;}
+}
+
+/* ---------- validation ---------- */
+$("validate").onclick=async()=>{
+  const miss=[];if(!F("societe"))miss.push("la société");if(!F("signNom"))miss.push("le nom du signataire");
+  if(!cur.tech)miss.push("votre signature");if(!cur.cli)miss.push("la signature du client");
+  if(miss.length){$("formErr").textContent="Il manque "+miss.join(", ")+".";$("formErr").hidden=false;return;}
+  const now=new Date(),d=$("f-date").value||todayISO();
+  const m={ref:"FI-"+d.replace(/-/g,"")+"-"+pad2(now.getHours())+pad2(now.getMinutes())+pad2(now.getSeconds()),
+    date:d,type:F("type")||"Contrôle vibratoire",societe:F("societe"),site:F("site"),signNom:signFull(),signFct:F("signFct"),
+    email:F("email"),rem:F("rem"),attestation:attestation(),
+    signedAt:frDate(todayISO())+" à "+pad2(now.getHours())+"h"+pad2(now.getMinutes()),
+    createdAt:now.toISOString(),tech:{nom:profile.nom,societe:profile.societe,tel:profile.tel,mail:profile.mail},
+    sigTech:cur.tech,sigCli:cur.cli};
+  lastMission=m;
+  const autoMail=profile.autoMail!==false&&!!profile.mail&&(!!mcp||canShare);
+  const pdfP=(autoMail&&mcp)?null:savePdf(m,$("bErr"));
+  resetForm();
+  $("bTitle").textContent="Bon signé : "+m.societe+" ("+m.signNom+")";
+  $("bState").className="status";$("bState").textContent=m.ref+" · enregistrement…";$("bErr").hidden=true;$("banner").hidden=false;
+  $("bMail").className="status";$("bMail").textContent=autoMail?(mcp?"Envoi par mail à "+profile.mail+"…":"Ouverture du menu Partager…"):(!profile.mail?"Envoi par mail désactivé : renseignez votre email dans « Mes infos ».":((!mcp&&!canShare)?"Envoi par mail indisponible dans cette vue.":"Envoi automatique désactivé."));
+  const mailP=autoMail?sendMail(m):null;
+  if(missCol){try{await missCol.doc(m.ref).set(m);$("bState").className="status ok";$("bState").textContent=m.ref+" · enregistré dans l'historique";}
+    catch(e){$("bState").className="err";$("bState").textContent="Pas enregistré dans l'historique ("+(e.code||"erreur")+"). Enregistrez bien le PDF.";}}
+  else{$("bState").className="err";$("bState").textContent="Historique indisponible ici : enregistrez bien le PDF.";}
+  if(mailP){const ok=await mailP;if(ok===true&&missCol){try{await missCol.doc(m.ref).update({mailedTo:profile.mail});}catch(e){}}}
+  if(pdfP)await pdfP;
+};
+/* ---------- client absent : validation par mail ---------- */
+window.__finValid=async({subject,from,date,text})=>{const dec=v=>{const t=document.createElement("textarea");t.innerHTML=v;return t.value};text=dec(text);subject=dec(subject);
+  const ref=(text.match(/FI-\d{8}-\d{6}/)||subject.match(/FI-\d{8}-\d{6}/)||[])[0];const nrm=v=>String(v||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+  const pend=missions.filter(x=>x.valReq);let m=ref&&pend.find(x=>x.ref===ref);
+  if(!m){const dm=subject.match(/(\d{2})\/(\d{2})\/(\d{4})/),iso=dm?dm[3]+"-"+dm[2]+"-"+dm[1]:"";m=pend.filter(x=>nrm(subject).includes(nrm(x.societe))&&(!iso||x.date===iso)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0]}
+  if(!m)return{ok:false,msg:"Réponse de validation reçue, mais bon introuvable dans l'historique."};
+  const em=(from.match(/[^\s<>"]+@[^\s<>"]+/)||[from])[0],dt=new Date(date),at=isNaN(dt)?todayISO():dt.getFullYear()+"-"+pad2(dt.getMonth()+1)+"-"+pad2(dt.getDate());
+  let rep=text.split(/\n\s*(?:De\s*:|From\s*:|Envoy[ée]\s*:|-{3,}|_{5,}|Le .{5,80} a [ée]crit|On .{5,80} wrote)/i)[0].replace(/\s+\n/g,"\n").trim();if(rep.length>600)rep=rep.slice(0,600)+"…";
+  if(m.valOk)return{ok:true,msg:"Validation de "+m.societe+" déjà enregistrée ("+frDate(m.valOk.at)+")."};
+  const v={at,from:em,txt:rep,savedAt:new Date().toISOString(),auto:true};if(!missCol)return{ok:false,msg:"Historique des bons indisponible ici."};
+  await missCol.doc(m.ref).update({valOk:v});m.valOk=v;try{renderHist()}catch(e){}
+  return{ok:true,msg:"Validation client enregistrée : "+m.societe+" ("+frDate(m.date)+")"+(rep?" · « "+rep.slice(0,80)+(rep.length>80?"…":"")+" »":"")}};
+const PRO_CC=(()=>{try{return(JSON.parse(localStorage.getItem("irti_prof")||"{}").mail)||""}catch(e){return""}})(),mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+$("askVal").onclick=()=>{const miss=[];if(!F("societe"))miss.push("la société");if(!cur.tech)miss.push("votre signature");
+  if(miss.length){$("formErr").textContent="Il manque "+miss.join(", ")+".";$("formErr").hidden=false;return}$("formErr").hidden=true;
+  const ci=(window.__ciInfo&&window.__ciInfo(F("societe")))||{};if(!$("valMail").value)$("valMail").value=ci.ctMail||F("email")||"";
+  let cc=PRO_CC;try{cc=localStorage.getItem("pm_fi_cc")??PRO_CC}catch(e){}if(!$("valCc").value)$("valCc").value=cc;
+  $("valErr").hidden=true;$("valBox").hidden=false;$("valBox").scrollIntoView({block:"center",behavior:"smooth"})};
+$("valCancel").onclick=()=>{$("valBox").hidden=true};
+$("valSend").onclick=async()=>{const to=$("valMail").value.trim(),cc=$("valCc").value.trim(),er=$("valErr");er.hidden=true;er.className="err";
+  if(!mailOk(to)){er.textContent="Indique une adresse email valide pour le client.";er.hidden=false;$("valMail").focus();return}
+  if(cc&&!mailOk(cc)){er.textContent="L'adresse en copie n'est pas valide.";er.hidden=false;return}
+  if(!mcp){er.textContent="Envoi indisponible ici : ouvre l'appli dans Claude (Gmail).";er.hidden=false;return}
+  try{localStorage.setItem("pm_fi_cc",cc)}catch(e){}
+  const now=new Date(),d=$("f-date").value||todayISO();
+  const m={ref:"FI-"+d.replace(/-/g,"")+"-"+pad2(now.getHours())+pad2(now.getMinutes())+pad2(now.getSeconds()),date:d,type:F("type")||"Contrôle vibratoire",societe:F("societe"),site:F("site"),signNom:signFull(),signFct:F("signFct"),
+    email:to,rem:F("rem"),attestation:"Le client confirme par retour de mail que l'intervention de "+(F("type")||"contrôle").toLowerCase()+" a été réalisée le "+frDate(d)+" et que la mission est terminée.",
+    signedAt:frDate(todayISO())+" à "+pad2(now.getHours())+"h"+pad2(now.getMinutes()),createdAt:now.toISOString(),tech:{nom:profile.nom,societe:profile.societe,tel:profile.tel,mail:profile.mail},sigTech:cur.tech,sigCli:null,valReq:{to,cc,at:now.toISOString()}};
+  const who=signFull(),hello=who?"Bonjour "+who+",":"Bonjour,";
+  const subj="Bon de fin d'intervention - "+m.societe+" - "+frDate(m.date)+" - validation";
+  const body=hello+"\n\nSuite à notre intervention du "+frDate(m.date)+" ("+m.type.toLowerCase()+"), vous trouverez ci-joint le bon de fin d'intervention (réf. "+m.ref+").\n\nN'ayant pas pu le faire signer sur place, je vous remercie de bien vouloir confirmer la bonne fin de l'intervention en répondant simplement à ce mail (par exemple « Bon pour accord »)."+(m.rem?"\n\nRemarques : "+m.rem:"")+"\n\nJe reste à votre disposition pour toute question.\n\nCordialement,\n\n"+[profile.nom,profile.societe,profile.tel].filter(Boolean).join("\n");
+  $("valSend").disabled=true;er.className="status";er.textContent="Envoi en cours…";er.hidden=false;
+  try{const blob=buildPdf(m),b64=await blobToB64(blob);if(b64.length>950000)throw{code:"too_large"};
+    await mcp.callTool("Gmail","send_message",Object.assign({to:[to],subject:subj,body,attachments:[{content:b64,filename:pdfName(m),mimeType:"application/pdf"}]},cc?{cc:[cc]}:{}),{cache:false});
+    lastMission=m;if(missCol){try{await missCol.doc(m.ref).set(m)}catch(e){}}
+    $("valBox").hidden=true;$("valMail").value="";resetForm();
+    $("bTitle").textContent="Validation demandée : "+m.societe;$("bState").className="status ok";$("bState").textContent=m.ref+" · enregistré dans l'historique";
+    $("bMail").className="status ok";$("bMail").textContent="Bon envoyé à "+to+(cc?" (copie "+cc+")":"")+". La réponse du client vaut validation.";$("bErr").hidden=true;$("banner").hidden=false;window.scrollTo(0,0)}
+  catch(e){const c=e&&e.code;er.className="err";er.textContent=c==="server_not_connected"||c==="needs_reauth"?"Mail non envoyé : reconnecte Gmail dans claude.ai (Paramètres → Connecteurs).":c==="too_large"?"Mail non envoyé : PDF trop lourd.":c==="not_in_manifest"||c==="approval_required"||c==="consent_required"||c==="not_granted"?"Mail non envoyé : l'accès à Gmail n'a pas été autorisé.":"Mail non envoyé ("+(c||"erreur")+") : "+((e&&e.message)||"");er.hidden=false}
+  $("valSend").disabled=false};
+function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(b);});}
+async function shareMail(m,el){
+  const subj="Bon de fin d'intervention - "+m.societe+" - "+frDate(m.date)+" ("+m.ref+")";
+  const body="Bon de fin d'intervention signé.\n\nClient : "+m.societe+"\nSignataire : "+m.signNom+"\nIntervention : "+m.type+" du "+frDate(m.date)+"\nSigné le "+m.signedAt+"\nRéférence : "+m.ref+(m.rem?"\n\nRemarques : "+m.rem:"");
+  el.hidden=false;
+  try{const r=AND.shareFile(await blobB64(buildPdf(m)),pdfName(m),"application/pdf",profile.mail||"",subj,body);
+    if(r!=="ok"){el.className="err";el.textContent=r;return false;}
+    el.className="status ok";el.textContent="Choisis Gmail (ou ton appli mail) pour envoyer le PDF"+(profile.mail?" à "+profile.mail:"")+".";return "share";}
+  catch(e){el.className="err";el.textContent="Le PDF n'a pas pu être partagé.";return false;}
+}
+async function sendMail(m,target){
+  const el=target||$("bMail");let info="";
+  if(!mcp&&canShare)return shareMail(m,el);
+  try{
+    const blob=buildPdf(m),name=pdfName(m);info=Math.round(blob.size/1024)+" ko";
+    if(fileArgs===null){try{const lt=await mcp.listTools();fileArgs=!!(lt&&lt.fileArgs);}catch(e){fileArgs=false;}}
+    const subj="Bon de fin d'intervention - "+m.societe+" - "+frDate(m.date)+" ("+m.ref+")";
+    const body="Bon de fin d'intervention signé.\n\nClient : "+m.societe+(m.site?"\nSite : "+m.site:"")+"\nSignataire : "+m.signNom+(m.signFct?" ("+m.signFct+")":"")+(m.email?"\nEmail client : "+m.email:"")+"\nIntervention : "+m.type+" du "+frDate(m.date)+"\nSigné le "+m.signedAt+"\nRéférence : "+m.ref+(m.rem?"\n\nRemarques : "+m.rem:"");
+    const call=content=>mcp.callTool("Gmail","send_message",{to:[profile.mail.trim()],subject:subj,body:body,
+      attachments:[{content:content,filename:name,mimeType:"application/pdf"}]},{cache:false});
+    let sent=false;
+    if(fileArgs){
+      try{await call({$file:{data:blob,name:name,type:"application/pdf"}});sent=true;}
+      catch(e){if(!e||(e.code!=="bad_request"&&e.code!=="capability_disabled"))throw e;info+=" · fichier refusé : "+(e.message||e.code);}
+    }
+    if(!sent){
+      const b64=await blobToB64(blob);
+      if(b64.length>950000)throw{code:"too_large"};
+      await call(b64);
+    }
+    el.hidden=false;el.className="status ok";el.textContent="PDF envoyé à "+profile.mail;return true;
+  }catch(e){
+    const c=e&&e.code;el.hidden=false;el.className="err";
+    el.textContent=c==="server_not_connected"||c==="needs_reauth"?"Mail non envoyé : reconnectez Gmail dans claude.ai (Paramètres → Connecteurs).":
+      c==="not_in_manifest"||c==="approval_required"||c==="consent_required"?"Mail non envoyé : l'accès à Gmail n'a pas été autorisé pour cette page.":
+      c==="too_large"?"Mail non envoyé : PDF trop lourd pour l'envoi ("+info+").":
+      "Mail non envoyé ("+(c||"erreur")+"). Détail : "+((e&&e.message)||"aucun")+" · "+info;
+    return false;
+  }
+}
+$("bPdf").onclick=()=>lastMission&&savePdf(lastMission,$("bErr"));
+$("bPdf").textContent=canShare?"Ré-enregistrer le PDF":$("bPdf").textContent;
+$("bClose").onclick=()=>{$("banner").hidden=true;};
+function mailBody(m){
+  return "Bonjour "+m.signNom+",\n\nVeuillez trouver ci-joint le bon de fin d'intervention ("+m.type.toLowerCase()+") du "+frDate(m.date)+(m.site?" sur le site "+m.site:"")+", signé ce jour.\n\nCordialement,\n"+[profile.nom,profile.societe,profile.tel].filter(Boolean).join("\n");
+}
+function showDone(m){
+  $("formArea").hidden=true;$("donePanel").hidden=false;$("saveState").className="status ok";$("saveState").textContent="Enregistrement…";
+  $("doneTitle").textContent=m.societe+(m.site?" · "+m.site:"");$("doneRef").textContent=m.ref+" · signé le "+m.signedAt;
+  const subj="Bon de fin d'intervention - "+m.societe+" - "+frDate(m.date);
+  $("mailText").textContent=(m.email?"À : "+m.email+"\n":"")+"Objet : "+subj+"\n\n"+mailBody(m);
+  $("mailLink").href="mailto:"+encodeURIComponent(m.email||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(mailBody(m));
+  $("dlErr").hidden=true;window.scrollTo(0,0);
+}
+$("dlPdf").onclick=()=>lastMission&&savePdf(lastMission,$("dlErr"));
+$("copyMail").onclick=async()=>{const t=$("mailText").textContent;try{await navigator.clipboard.writeText(t);$("copyMail").textContent="Copié";}catch(e){const r=document.createRange();r.selectNodeContents($("mailText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMail").textContent="Texte sélectionné";}setTimeout(()=>$("copyMail").textContent="Copier le message",1800);};
+$("newOne").onclick=resetForm;
+
+/* ---------- historique ---------- */
+window.__bons={all:()=>missions,pdf:(m,el)=>savePdf(m,el)};
+function renderHist(){
+  window.__bonsChanged&&window.__bonsChanged();
+  const L=$("histList");L.innerHTML="";
+  if(!missions.length){L.innerHTML='<div class="empty">'+(missCol?"Aucune intervention signée pour l'instant. Elles apparaîtront ici, avec leur PDF à ré-enregistrer à tout moment.":"L'historique n'est pas disponible dans cette vue.")+"</div>";return;}
+  missions.forEach(m=>{
+    const it=document.createElement("div");it.className="item";
+    it.innerHTML='<div class="t"><b></b><span class="ref"></span></div><div class="meta"></div><div class="actions"><button class="btn primary">PDF</button><button class="btn">Envoyer par mail</button><button class="btn danger">Supprimer</button></div><p class="err" hidden></p>';
+    it.querySelector("b").textContent=m.societe;it.querySelector(".ref").textContent=frDate(m.date);
+    const meta=it.querySelector(".meta");
+    if(m.valReq){const ok=m.valOk;meta.className="meta fi-val "+(ok?"ok":"wait");
+      meta.textContent=ok?"✓ Validé par le client le "+frDate(ok.at)+(ok.from?" ("+ok.from+")":""):"⏳ En attente de validation · envoyé à "+m.valReq.to+" le "+frDate(String(m.valReq.at||"").slice(0,10));
+      if(ok&&ok.txt){const q=document.createElement("blockquote");q.className="fi-valq";q.textContent=ok.txt;meta.appendChild(q)}}
+    else meta.remove();
+    const [bPdf,bMl,bDel]=it.querySelectorAll("button"),err=it.querySelector(".err");
+    if(m.valReq){const bR=document.createElement("button");bR.className="btn"+(m.valOk?"":" primary");bR.textContent=m.valOk?"Modifier la réponse":"Réponse reçue";bDel.before(bR);
+      bR.onclick=()=>{if(it.querySelector(".fi-valf"))return;const f=document.createElement("div");f.className="fi-valf";const o=m.valOk||{};
+        f.innerHTML='<label>Date de la réponse<input type="date"></label><label>De<input type="email" inputmode="email"></label><label>Réponse du client <span class="opt">(colle le texte du mail, facultatif)</span><textarea rows="3" placeholder="ex. Bon pour accord, merci."></textarea></label><div class="actions"><button class="btn">Annuler</button><button class="btn primary">Enregistrer la validation</button></div>';
+        const [iD,iF]=f.querySelectorAll("input"),iT=f.querySelector("textarea"),[bC,bS]=f.querySelectorAll(".actions button");
+        iD.value=(o.at||todayISO()).slice(0,10);iF.value=o.from||m.valReq.to||"";iT.value=o.txt||"";
+        bC.onclick=()=>f.remove();
+        bS.onclick=async()=>{if(!iD.value){iD.focus();return}const v={at:iD.value,from:iF.value.trim(),txt:iT.value.trim(),savedAt:new Date().toISOString()};
+          bS.disabled=true;try{await missCol.doc(m.ref).update({valOk:v});m.valOk=v;renderHist()}catch(e){err.textContent="Enregistrement impossible ("+((e&&e.code)||"erreur")+").";err.hidden=false;bS.disabled=false}};
+        it.querySelector(".actions").after(f);iT.focus()}}
+    bMl.hidden=!((mcp&&profile.mail)||canShare);bMl.textContent=mcp?"Envoyer par mail":"Partager / mail";
+    bMl.onclick=async()=>{bMl.disabled=true;bMl.textContent="Envoi…";const ok=await sendMail(m,err);bMl.disabled=false;bMl.textContent=ok===true?"Envoyé":(mcp?"Envoyer par mail":"Partager / mail");
+      if(ok===true&&missCol){try{await missCol.doc(m.ref).update({mailedTo:profile.mail});}catch(e){}}};
+    bPdf.onclick=()=>savePdf(m,err);
+    bDel.onclick=()=>{const c=document.createElement("div");c.className="confirm";c.innerHTML='<span>Supprimer définitivement ?</span><button class="btn danger">Oui, supprimer</button><button class="btn">Non</button>';
+      const [y,n]=c.querySelectorAll("button");n.onclick=()=>c.remove();
+      y.onclick=async()=>{try{await missCol.doc(m.ref).delete();}catch(e){err.textContent="Suppression impossible.";err.hidden=false;c.remove();}};
+      it.appendChild(c);};
+    L.appendChild(it);
+  });
+}
+
+/* ---------- réglages ---------- */
+function fillSettings(){["nom","societe","tel","mail"].forEach(k=>$("s-"+k).value=profile[k]||"");$("s-auto").checked=profile.autoMail!==false;paintBox($("mySigBox"),profile.signature,"Toucher pour enregistrer votre signature");
+  $("who").textContent=profile.nom?profile.nom+(profile.societe?" · "+profile.societe:""):"Renseignez vos infos dans « Mes infos »";}
+let pendingSig;
+bindBox($("mySigBox"),()=>openSigner("Ma signature","",null,s=>{pendingSig=s;paintBox($("mySigBox"),s);}));
+$("saveSet").onclick=async()=>{
+  ["nom","societe","tel","mail"].forEach(k=>profile[k]=$("s-"+k).value.trim());profile.autoMail=$("s-auto").checked;
+  if(pendingSig!==undefined){profile.signature=pendingSig;pendingSig=undefined;}
+  lsSet(profile);fillSettings();
+  if(!cur.tech&&profile.signature){cur.tech=profile.signature;paintBox($("techBox"),cur.tech);}
+  refreshSigStatus();
+  $("setState").textContent="Enregistré.";
+  if(profRef){try{await profRef.set(profile);}catch(e){$("setState").textContent="Enregistré sur ce téléphone seulement.";}}
+  setTimeout(()=>$("setState").textContent="",2500);
+};
+
+/* ---------- démarrage ---------- */
+const local=lsGet();if(local)profile=Object.assign(profile,local);
+fillSettings();resetForm();
+if(!profile.nom)show("set");
+(async()=>{
+  const hasClaude=!!(window.claude&&window.claude.use);
+  if(!hasClaude){missCol=localCollection();missCol.onSnapshot(s=>{missions=s.docs.map(d=>d.data());renderHist();});return;}
+  try{downloads=await claude.use("downloads");}catch(e){}
+  try{mcp=await claude.use("mcp");}catch(e){}
+  try{
+    const user=await claude.use("user");db=await claude.use("db");
+    const uid=user&&await user.id();
+    if(db&&uid){
+      profRef=db.doc("data/users/"+uid+"/profil");missCol=profRef.collection("missions");
+      const snap=await profRef.get();
+      if(snap.exists){profile=Object.assign(profile,snap.data());lsSet(profile);fillSettings();
+        if(!cur.tech&&profile.signature){cur.tech=profile.signature;paintBox($("techBox"),cur.tech);}refreshSigStatus();
+        if(profile.nom&&!$("v-set").hidden)show("new");}
+      missCol.orderBy("createdAt","desc").limit(300).onSnapshot(s=>{missions=s.docs.map(d=>d.data());renderHist();},()=>{});
+    }else{db=null;missCol=localCollection();missCol.onSnapshot(s=>{missions=s.docs.map(d=>d.data());renderHist();});}
+  }catch(e){db=null;missCol=localCollection();missCol.onSnapshot(s=>{missions=s.docs.map(d=>d.data());renderHist();});}
+})();
+})();
+</script>
+<script>/* ===== COMPANION GO : liaison entre la partie INTER et la partie IRLOG ===== */
+(()=>{const $=id=>document.getElementById(id),M=$("irl-mode");
+  const irlOn=()=>!M.hidden||!$("thr-view").hidden||!$("rcam").hidden||!$("irt-dlg").hidden;
+  window.__irlExit=()=>{M.hidden=true;window.scrollTo(0,0);try{window.__itiRedraw&&window.__itiRedraw()}catch(e){}};
+  const enter=()=>{$("it-menu").hidden=true;M.hidden=false;M.scrollTop=0;try{history.pushState({irl:1},"")}catch(e){}};
+  document.querySelectorAll("[data-irl]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();enter()}));
+  $("irl-exit").onclick=()=>history.back();
+  /* bouton retour du téléphone : la partie affichée le traite */
+  window.addEventListener("popstate",()=>{try{(irlOn()?window.__irlPop:window.__itiPop)()}catch(e){console.error(e)}});
+  /* page de l'inter : accès direct à l'IRLOG pour la thermographie */
+  const isThermo=it=>/^(Q19|THERMO|IR|TH)/i.test(String(it.act||""))||/THERMO/i.test(String(it.actLabel||""));
+  window.__irlBar=it=>{const b=$("irl-bar");const on=isThermo(it);b.hidden=!on;if(!on)return;const c=window.__irl&&window.__irl.count(it.id);
+    b.classList.toggle("has",!!(c&&c.n));b.querySelector("span").textContent=c&&c.n?`IRLOG · ${c.n} équipement${c.n>1?"s":""}${c.d?" · "+c.d+" défaut"+(c.d>1?"s":""):""}`:"IRLOG thermo · préparer";
+    b.onclick=()=>window.__irl.openFor(it)};
+  /* quand l'IRLOG se ferme : la page de l'inter se met à jour */
+  new MutationObserver(()=>{if($("thr-view").hidden&&M.hidden)try{window.__itiRedraw&&window.__itiRedraw()}catch(e){}}).observe($("thr-view"),{attributes:true,attributeFilter:["hidden"]});
+  /* une seule flèche ⟳ : mise à jour de l'appli, puis planning/photos/notes/bons, puis IRLOG */
+  const itiSync=$("it-sync").onclick;let busy=false;
+  window.__cgoSync=async()=>{if(busy)return;busy=true;try{
+      if(window.__irl&&await window.__irl.newVersion()){try{sessionStorage.setItem("irt_resync","1")}catch(e){}const l=$("it-syncline");l.textContent="Nouvelle version trouvée : mise à jour…";l.className="it-syncline";l.hidden=false;
+        try{const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}setTimeout(()=>location.reload(),700);return}
+      await itiSync();if(window.__irl)await window.__irl.sync({noVersion:true});try{window.__itiRedraw&&window.__itiRedraw()}catch(e){}}
+    finally{busy=false}};
+  $("it-sync").onclick=()=>window.__cgoSync();
+})();
 </script>
 </body></html>
