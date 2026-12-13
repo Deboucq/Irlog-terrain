@@ -1607,11 +1607,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #pf-sig{width:100%;max-width:456px;aspect-ratio:456/240;height:auto;background:#fff;border:1px dashed var(--line);border-radius:12px;touch-action:none;display:block}
 .irt-sigw,.irt-imgf{display:flex;flex-direction:column;gap:6px}.irt-imgf img{max-width:180px;max-height:180px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .irt-main label.irt-file{flex-direction:row;align-items:center;justify-content:center;color:var(--ink);font-size:15px}
+
+.irt-sync{font-size:22px;margin-left:auto}.irt-sync.busy{animation:irtspin 1s linear infinite;pointer-events:none;opacity:.7}@keyframes irtspin{to{transform:rotate(360deg)}}
 </style>
 </head><body>
 <header class="irt-hd">
   <div class="irt-brand"><b>IRLOG</b><span>LITE</span></div>
   <div class="irt-tech" id="irt-tech"></div>
+  <button type="button" class="irt-menu-b irt-sync" id="irt-sync" aria-label="Synchroniser avec le Drive" title="Envoyer les IRLOG sur le Drive (COMPANION les récupère)">⟳</button>
   <button type="button" class="irt-menu-b" id="irt-menu-b" aria-label="Menu" aria-expanded="false" aria-controls="irt-menu">☰</button>
   <nav class="irt-menu" id="irt-menu" hidden>
     <button type="button" data-go="profil">Profil technicien</button>
@@ -1698,7 +1701,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <details><summary>2. Créer une inter</summary><p>« ＋ Nouvelle » : client, réf. DV, date. Si le client est dans ta base, tu peux <b>reprendre son dernier IRLOG</b> : équipements et anciens défauts (E1, E2…) sont repris pour leur donner une suite. Sinon pars d'un ancien rapport Q19 Word, ou d'un IRLOG vierge.</p></details>
     <details><summary>3. Pendant l'inter</summary><p>Même IRLOG que dans COMPANION : double appui = RAS, appui long = modifier, lettre de charge N → F → 0, fiches défaut avec n° de thermogramme, photos pour mémoire.</p></details>
     <details><summary>4. Rapport Word et FLIR</summary><p>Dans l'IRLOG, bouton <b>Word</b> : rapport Q19 complet ou simple tableau. Les thermogrammes FLIR s'ajoutent dans chaque fiche défaut. Le rapport prend ton nom, ta caméra, ta signature et ton attestation depuis le <b>profil</b> : renseigne-les une fois.</p></details>
-    <details><summary>5. Exporter</summary><p>« Exporter » crée le fichier de l'inter (avec les photos). Choisis Teams, mail… ou enregistre-le. La fiche du client est mise à jour dans ta base pour la prochaine fois. Tu peux ensuite <b>alléger</b> : l'inter et ses photos sont retirées du téléphone, la base client reste.</p></details>
+    <details><summary>5. Exporter</summary><p>Le plus simple : le bouton <b>⟳</b> en haut envoie tes IRLOG (avec les photos) sur ton Google Drive, et COMPANION les récupère avec son bouton téléphone jaune. Sinon : « Exporter » crée le fichier de l'inter (avec les photos). Choisis Teams, mail… ou enregistre-le. La fiche du client est mise à jour dans ta base pour la prochaine fois. Tu peux ensuite <b>alléger</b> : l'inter et ses photos sont retirées du téléphone, la base client reste.</p></details>
     <details><summary>6. Partager la base clients</summary><p>Menu ☰ › Base clients › Exporter, puis dépose le fichier « BASE CLIENTS IRLOG » dans le canal Teams. Tes collègues font Importer : leur base se complète, en gardant pour chaque client le passage le plus récent. Tu récupères ainsi le travail d'un collègue chez un client où tu n'es jamais allé.</p></details>
     <details><summary>7. Installer l'appli</summary><p>Dans Chrome : menu ⋮ › « Ajouter à l'écran d'accueil ». Ouvre-la une fois avec du réseau, ensuite elle marche sans.</p></details>
   </section>
@@ -1735,7 +1738,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.2";
+const VER="1.3";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1835,7 +1838,7 @@ function stats(id){const o=thrData(id);let n=0,ok=0,d=0,ph=0;if(o&&Array.isArray
 function drawHome(){const L=INTERS.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0));const ul=$("irt-inters");ul.textContent="";
   $("irt-noint").hidden=!!L.length;
   L.forEach(it=>{const s=stats(it.id),li=document.createElement("li");li.className="irt-it";
-    const tag=it.exportedAt?`<span class="irt-tag ok">Exporté ${esc(new Date(it.exportedAt).toLocaleDateString("fr-FR"))}</span>`:it.date===isoToday()?`<span class="irt-tag cur">Aujourd'hui</span>`:(it.src==="companion"?`<span class="irt-tag">Préparée</span>`:"");
+    const tag=it.exportedAt?`<span class="irt-tag ok">Exporté ${esc(new Date(it.exportedAt).toLocaleDateString("fr-FR"))}</span>`:it.syncedAt?`<span class="irt-tag ok">Drive ${esc(new Date(it.syncedAt).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+new Date(it.syncedAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}</span>`:it.date===isoToday()?`<span class="irt-tag cur">Aujourd'hui</span>`:(it.src==="companion"?`<span class="irt-tag">Préparée</span>`:"");
     li.innerHTML=`<div class="irt-it-h"><b>${esc(it.client)}</b>${tag}</div><div class="irt-it-m">${esc(frLong(it.date))}${it.ref?" · DV "+esc(it.ref):""}</div>
       <div class="irt-it-m">${s.has?`${s.n} équipement${s.n>1?"s":""} · ${s.ok} contrôlé${s.ok>1?"s":""} · <b style="color:${s.d?"var(--red)":"inherit"}">${s.d} défaut${s.d>1?"s":""}</b>${s.ph?` · ${s.ph} photo${s.ph>1?"s":""}`:""}`:"IRLOG pas encore commencé"}</div>
       <div class="irt-it-b"><button type="button" class="irt-btn irt-pri" data-a="open">Ouvrir</button><button type="button" class="irt-btn" data-a="exp">Exporter</button><button type="button" class="irt-btn" data-a="more" aria-label="Plus d'actions">⋯</button></div>`;
@@ -1903,6 +1906,38 @@ async function exportInter(it){const o=thrData(it.id);if(!o||!countDefs(o).n){to
   if(!ok)return;learn(it,o,info);it.exportedAt=Date.now();saveI();drawHome();
   const v=await dlg(`<h3>Export prêt ✓</h3><p><b>${esc(name)}</b>${ids.length?` · ${ids.length-miss} photo${ids.length-miss>1?"s":""}`:""}</p><p>La base du client est à jour (équipements, défauts, contact). Une fois le fichier bien reçu dans Teams ou COMPANION, tu peux alléger le téléphone.</p>`,[["Alléger maintenant","purge","irt-del"],["Garder pour l'instant",null]]);
   if(v==="purge"){await purge(it);toast("Inter retirée, base client gardée");drawHome()}}
+/* ---------- synchro Google Drive (même projet Google et même dossier que INTER Terrain) ---------- */
+const G={client:"173950123328-9naleadu6tgqbclrtegisfroncho3fs2.apps.googleusercontent.com",scope:"https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file"};
+const TOK={v:null,exp:0};
+function gReady(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>res();s.onerror=()=>rej(new Error("pas de réseau"));document.head.appendChild(s)})}
+async function token(){if(TOK.v&&Date.now()<TOK.exp-60000)return TOK.v;await gReady();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:G.client,scope:G.scope,prompt:"",hint:LS.get("irti_gmail",""),
+  callback:r=>{if(r&&r.access_token){TOK.v=r.access_token;TOK.exp=Date.now()+(+r.expires_in||3600)*1000;res(TOK.v)}else rej(new Error(r&&r.error_description||r&&r.error||"connexion refusée"))},
+  error_callback:e=>rej(new Error(e&&e.type==="popup_closed"?"connexion Google annulée":"connexion Google impossible"))});c.requestAccessToken()})}
+async function gapi(path,opt){const t=await token();const r=await fetch("https://www.googleapis.com/"+path,Object.assign({},opt||{},{headers:Object.assign({Authorization:"Bearer "+t},(opt&&opt.headers)||{})}));
+  if(r.status===401){TOK.v=null;throw new Error("session Google expirée, réessaie")}if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw new Error(m||"Drive : erreur "+r.status)}return r}
+async function outDir(){let id=LS.get("irti_out","");if(id){try{const r=await gapi(`drive/v3/files/${id}?fields=id,trashed`);const j=await r.json();if(!j.trashed)return id}catch(e){}}
+  const r=await gapi("drive/v3/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"DV TERRAIN - RETOURS "+techName(PROF),mimeType:"application/vnd.google-apps.folder"})});id=(await r.json()).id;LS.set("irti_out",id);return id}
+async function upload(dir,name,blob,props){const meta={name,parents:[dir],appProperties:props||{}};const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));fd.append("file",blob,name);
+  const r=await gapi("upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:fd});return(await r.json()).id}
+const hashS=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+":"+t.length};
+let SYB=false;
+async function syncDrive(){if(SYB)return;if(!PROF){toast("Renseigne d'abord ton profil.");return}if(!navigator.onLine){toast("Pas de réseau : réessaie quand tu auras du réseau.",4000);return}
+  const B=$("irt-sync");SYB=true;B.classList.add("busy");let n=0,np=0;
+  try{const S=LS.get("irt_sync",{})||{};
+    for(const it of INTERS){const o=thrData(it.id);if(!o||!countDefs(o).n)continue;const info=LS.get("pm_thr_info_"+it.id,null);
+      const h=hashS(JSON.stringify([o,info,it.client,it.date,it.ref||""]));const st=S[it.id]||{ph:{}};if(!st.ph)st.ph={};if(st.h===h)continue;
+      const dir=await outDir(),ids=photoIds(o);
+      for(const id of ids){if(st.ph[id])continue;const b=await IDB.get(id).catch(()=>null);if(!b)continue;toast("Envoi des photos… "+(++np),2000);
+        st.ph[id]=await upload(dir,"irlog-photo-"+id+".jpg",b,{interId:it.id});S[it.id]=st;LS.set("irt_sync",S)}
+      const pack={type:"irlog-terrain-sync",v:1,app:VER,at:new Date().toISOString(),tech:{nom:PROF.nom||"",prenom:PROF.prenom||"",mail:PROF.mail||"",tel:PROF.tel||""},
+        inter:{id:it.id,client:it.client,date:it.date,ref:it.ref||"",src:it.src||"terrain"},data:o,info,photos:Object.fromEntries(ids.filter(i=>st.ph[i]).map(i=>[i,st.ph[i]]))};
+      const fid=await upload(dir,`irlog-${slug(it.client)}_${it.date}_${Date.now()}.json`,new Blob([JSON.stringify(pack)],{type:"application/json"}),{interId:it.id});
+      if(st.file){try{await gapi("drive/v3/files/"+st.file,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})})}catch(e){}}
+      st.file=fid;st.h=h;st.at=Date.now();S[it.id]=st;LS.set("irt_sync",S);it.syncedAt=st.at;n++}
+    saveI();drawHome();toast(n?`✓ ${n} IRLOG envoyé${n>1?"s":""} sur le Drive. Dans COMPANION : bouton téléphone jaune.`:"Rien de nouveau : tout est déjà sur le Drive.",5000)}
+  catch(e){toast("Synchro impossible : "+((e&&e.message)||"erreur"),5000)}
+  finally{SYB=false;B.classList.remove("busy")}}
+$("irt-sync").onclick=syncDrive;
 /* partage (Teams, mail…) ou enregistrement du fichier */
 async function give(blob,name,title){const f=new File([blob],name,{type:blob.type||(/\.docx$/i.test(name)?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":"application/json")});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return true}catch(e){if(e&&e.name==="AbortError"){const v=await dlg(`<h3>Partage annulé</h3><p>Veux-tu enregistrer le fichier sur le téléphone à la place ?</p>`,[["Enregistrer le fichier","dl","irt-pri"],["Annuler",null]]);if(v!=="dl")return false}}}
