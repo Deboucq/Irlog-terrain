@@ -1738,7 +1738,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.4";
+const VER="1.5";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1925,14 +1925,25 @@ const hashS=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);
 const Qe=v=>encodeURIComponent(v);
 const addD=(d,n)=>{const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
 const DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document",GDOC="application/vnd.google-apps.document";
-/* dernier rapport Q19 Word du client sur le Drive (« DVGROUP - CLIENT - Q19 - MM.AAAA ») */
-async function lastQ19(client){const esc2=v=>String(v).replace(/\\/g,"\\\\").replace(/'/g,"\\'");const words=up(client).split(/[\s\-]+/).filter(w=>w.length>=3);
-  for(const key of [up(client),words[0]].filter(Boolean)){
-    const q=`name contains '${esc2(key)}' and name contains 'Q19' and (mimeType='${DOCX}' or mimeType='${GDOC}') and trashed=false`;
-    const r=await gapi(`drive/v3/files?q=${Qe(q)}&orderBy=${Qe("modifiedTime desc")}&pageSize=20&fields=${Qe("files(id,name,mimeType,modifiedTime)")}`);
-    const F=((await r.json()).files||[]).filter(f=>!/^~\$/.test(f.name));if(!F.length)continue;
-    const md=f=>{const m=f.name.match(/(\d{2})[.\-_ ](\d{4})/);return m?m[2]+m[1]:String(f.modifiedTime||"").slice(0,7).replace("-","")};
-    F.sort((a,b)=>md(b).localeCompare(md(a))||String(b.modifiedTime).localeCompare(String(a.modifiedTime)));return F[0]}
+/* dernier rapport thermo Word du client sur le Drive : « Q19 », « THERMO » ou « THERMOGRAPHIE » dans le nom, nom du client avec ou sans espaces */
+const cpt=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const MOISN=["JANV","FEVR","MARS","AVRI","MAI","JUIN","JUIL","AOUT","SEPT","OCTO","NOVE","DECE"];
+function repDate(f){const n=String(f.name||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();let m;
+  if((m=n.match(/(20\d\d)[.\-_ ](\d{1,2})(?:[.\-_ ](\d{1,2}))?(?!\d)/))&&+m[2]>=1&&+m[2]<=12)return m[1]+String(m[2]).padStart(2,"0");
+  if((m=n.match(/(?:\d{1,2}[.\-_ ])?(\d{1,2})[.\-_ ](20\d\d)(?!\d)/))&&+m[1]>=1&&+m[1]<=12)return m[2]+String(m[1]).padStart(2,"0");
+  if((m=n.match(/(?<!\d)(\d{2})[.\-](\d{2})(?!\d)/))&&+m[1]>=1&&+m[1]<=12)return "20"+m[2]+m[1];
+  for(let k=0;k<12;k++){const y=n.match(new RegExp(MOISN[k]+"\\w*\\s*(20\\d\\d)"));if(y)return y[1]+String(k+1).padStart(2,"0")}
+  if((m=n.match(/(20\d\d)/)))return m[1]+"00";return String(f.modifiedTime||"").slice(0,7).replace("-","")}
+let THF=null;
+async function thermoFiles(){if(THF)return THF;const L=[];let tok="";
+  const q=`(name contains 'Q19' or name contains 'THERMO' or name contains 'Thermo' or name contains 'thermo') and (mimeType='${DOCX}' or mimeType='${GDOC}') and trashed=false`;
+  for(let p=0;p<5;p++){const r=await gapi(`drive/v3/files?q=${Qe(q)}&pageSize=1000&fields=${Qe("nextPageToken,files(id,name,mimeType,modifiedTime)")}${tok?"&pageToken="+Qe(tok):""}`);const j=await r.json();
+    L.push(...(j.files||[]));if(!j.nextPageToken)break;tok=j.nextPageToken}
+  return THF=L.filter(f=>!/^~\$/.test(f.name)&&!/LISTE/i.test(f.name))}
+async function lastQ19(client){const F=await thermoFiles(),W=up(client).split(/\s+/).filter(Boolean);
+  const keys=[cpt(client)];if(W.length>=3)keys.push(cpt(W.slice(0,-1).join("")));
+  for(const k of keys){if(k.length<4)continue;const H=F.filter(f=>cpt(f.name).includes(k));if(!H.length)continue;
+    H.sort((a,b)=>repDate(b).localeCompare(repDate(a))||(/COPIE/i.test(a.name)-/COPIE/i.test(b.name))||String(b.modifiedTime).localeCompare(String(a.modifiedTime)));return H[0]}
   return null}
 async function getDocx(f){const r=f.mimeType===GDOC?await gapi(`drive/v3/files/${f.id}/export?mimeType=${Qe(DOCX)}`):await gapi(`drive/v3/files/${f.id}?alt=media`);
   return new File([await r.blob()],/\.docx$/i.test(f.name)?f.name:f.name+".docx",{type:DOCX})}
@@ -1950,9 +1961,9 @@ async function prepFromFiche(){const r=await gapi(`drive/v3/files?q=${Qe(`'${G.d
     if(thrData(it.id))continue;/* IRLOG déjà commencé : on n'y touche pas */
     const meta={client:it.client,date:fr(it.date),d0:it.date,d1:it.date};let n=0;
     try{const c=cliGet(k);if(c&&c.last&&Array.isArray(c.last.zones)&&c.last.zones.length){n=await fromBase(it,meta);if(n)out.msg.push(it.client+" : "+n+" équipements du dernier IRLOG")}
-      if(!n){toast("Recherche du dernier rapport Q19 de "+it.client+"…",3000);const w=await lastQ19(it.client);
+      if(!n){toast("Recherche du dernier rapport thermo de "+it.client+"…",3000);const w=await lastQ19(it.client);
         if(w){n=await window.__thr.importDocx(it.id,meta,await getDocx(w));if(n)out.msg.push(it.client+" : "+n+" équipements de « "+w.name+" »")}
-        else out.msg.push(it.client+" : aucun rapport Q19 trouvé sur le Drive")}}
+        else out.msg.push(it.client+" : aucun rapport thermo trouvé sur le Drive")}}
     catch(e){out.msg.push(it.client+" : préparation impossible ("+((e&&e.message)||"erreur")+")")}
     finally{try{if(window.__thr.isOpen())window.__thr.close()}catch(e){}}
     if(n){out.n++;/* IRLOG préparé : il ne part sur le Drive qu'une fois modifié sur le terrain */const S=LS.get("irt_sync",{})||{},o=thrData(it.id);if(o){S[it.id]={ph:{},h:hashS(JSON.stringify([o,LS.get("pm_thr_info_"+it.id,null),it.client,it.date,it.ref||""]))};LS.set("irt_sync",S)}}}
