@@ -1,5 +1,5 @@
 /* IRLOG LITE : marche hors ligne. Changer VERSION à chaque mise à jour. */
-const VERSION="irt-1.8";const CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","q19-trame.txt"];
+const VERSION="irt-1.9";const CORE=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","q19-trame.txt"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("irt-")&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
