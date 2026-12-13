@@ -1609,6 +1609,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .irt-main label.irt-file{flex-direction:row;align-items:center;justify-content:center;color:var(--ink);font-size:15px}
 
 .irt-sync{font-size:22px;margin-left:auto}.irt-sync.busy{animation:irtspin 1s linear infinite;pointer-events:none;opacity:.7}@keyframes irtspin{to{transform:rotate(360deg)}}
+
+.rc-cam{position:fixed;inset:0;z-index:400;background:#000;display:flex;align-items:center;justify-content:center}
+.rc-cam video{width:100%;height:100%;object-fit:contain}
+.rc-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;font:600 13px var(--body)}
+.rc-top button{width:46px;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px}
+.rc-top button.on{background:#F2B705;color:#111}
+.rc-r{display:flex;gap:10px}
+.rc-bot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:18px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+#rcam-shot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#F2B705;box-shadow:0 0 0 3px rgba(0,0,0,.4)}#rcam-shot:active{transform:scale(.92)}#rcam-shot:disabled{opacity:.5}
+.rc-err{position:absolute;left:16px;right:16px;top:40%;color:#fff;text-align:center;font:15px/1.5 var(--body);margin:0}
+.rc-flash{animation:rcflash .25s}@keyframes rcflash{from{opacity:.2}to{opacity:1}}
+.rc-ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #fff;border-radius:50%;pointer-events:none;transition:transform .2s,border-color .2s}
+.rc-ring.ok{border-color:#F2B705;transform:scale(.8)}
+.rc-hint{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:rgba(255,255,255,.75);font:13px var(--body);pointer-events:none}
 </style>
 </head><body>
 <header class="irt-hd">
@@ -1710,6 +1724,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="irt-dlg" id="irt-dlg" hidden role="dialog" aria-modal="true"><div class="irt-dlg-b" id="irt-dlg-b"></div></div>
 <div class="irt-toast" id="irt-toast" hidden></div>
 
+<div class="rc-cam" id="rcam" hidden role="dialog" aria-modal="true" aria-label="Appareil photo">
+  <video id="rcam-v" playsinline muted autoplay></video><span class="rc-ring" id="rcam-ring" hidden></span><p class="rc-hint">Touche l'image pour faire la mise au point</p>
+  <div class="rc-top"><button type="button" id="rcam-x" aria-label="Fermer">×</button><span id="rcam-info"></span><span class="rc-r"><button type="button" id="rcam-l" aria-label="Changer d'objectif" hidden>⟲</button><button type="button" id="rcam-t" aria-label="Lampe" hidden>⚡</button></span></div>
+  <div class="rc-bot"><button type="button" id="rcam-shot" aria-label="Prendre la photo"></button></div>
+  <p class="rc-err" id="rcam-err" hidden></p>
+</div>
+
 <div hidden id="irt-park"><div id="cf-thermo" class="cl-view" hidden>
       <button class="cl-back" id="cf-th-back" type="button">‹ Configuration</button>
       <h2 class="cl-name">Thermo</h2>
@@ -1738,7 +1759,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast("Mémoire du téléphone pleine : exporte et allège des inters.");return false}}};
-const VER="1.8";
+const VER="1.9";
 const up=s=>String(s||"").trim().toLocaleUpperCase("fr-FR").replace(/\s+/g," ");
 const isoToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fr=iso=>{const m=String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(iso||"")};
@@ -1787,6 +1808,7 @@ function back(){if(!PROF){show("profil");return}const p=STACK.pop()||"home";show
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>history.length>1&&STACK.length?history.back():back());
 try{history.replaceState({irt:"home"},"")}catch(e){}
 window.addEventListener("popstate",()=>{
+  if(window.__camOpen&&window.__camOpen()){window.__camClose();try{history.pushState({irt:CUR},"")}catch(e){}return}
   if(!$("irt-dlg").hidden){dlgClose();try{history.pushState({irt:CUR},"")}catch(e){}return}
   if(window.__thDefOpen&&window.__thDefOpen()){window.__thDefClose();try{history.pushState({irt:"thr"},"")}catch(e){}return}
   if(window.__thSheetOpen&&window.__thSheetOpen()){window.__thClose();try{history.pushState({irt:"thr"},"")}catch(e){}return}
@@ -2053,6 +2075,43 @@ window.addEventListener("online",()=>CUR==="home"&&drawHome());window.addEventLi
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* demande au navigateur de ne pas effacer les données du téléphone */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+/* ---------- appareil photo intégré (comme INTER Terrain) : remplace l'appareil du téléphone pour les photos de l'IRLOG ---------- */
+const CAM={s:null,ic:null,torch:false,caps:{},devs:[],dev:LS.get("irt_camdev",""),inp:null};
+async function camStart(){const v=$("rcam-v");try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}
+  const vc={width:{ideal:4032},height:{ideal:3024}};if(CAM.dev)vc.deviceId={exact:CAM.dev};else vc.facingMode={ideal:"environment"};
+  try{CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:vc})}catch(e){if(CAM.dev){CAM.dev="";LS.set("irt_camdev","");CAM.s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}})}else throw e}
+  v.srcObject=CAM.s;await v.play().catch(()=>{});const tr=CAM.s.getVideoTracks()[0];try{CAM.ic=window.ImageCapture?new ImageCapture(tr):null}catch(e){CAM.ic=null}
+  CAM.caps=tr.getCapabilities?tr.getCapabilities():{};
+  try{if((CAM.caps.focusMode||[]).includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
+  $("rcam-t").hidden=!CAM.caps.torch;$("rcam-t").classList.remove("on");CAM.torch=false;
+  try{const all=await navigator.mediaDevices.enumerateDevices();CAM.devs=all.filter(d=>d.kind==="videoinput"&&!/front|avant|user|facing front/i.test(d.label))}catch(e){CAM.devs=[]}
+  $("rcam-l").hidden=CAM.devs.length<2;const st=tr.getSettings?tr.getSettings():{};CAM.dev=st.deviceId||CAM.dev;
+  const k=CAM.devs.findIndex(d=>d.deviceId===CAM.dev);$("rcam-info").textContent=(CAM.devs.length>1?"Objectif "+(k+1)+"/"+CAM.devs.length+" · ":"")+((st.width&&st.height)?st.width+"×"+st.height:"")+((CAM.caps.focusMode||[]).length?"":" · sans autofocus")}
+async function camOpen(inp){CAM.inp=inp;$("rcam-err").hidden=true;$("rcam").hidden=false;$("rcam-shot").disabled=true;
+  try{await camStart();$("rcam-shot").disabled=false}
+  catch(e){$("rcam-err").innerHTML=(e&&e.name==="NotAllowedError"?"Accès à la caméra refusé.<br>Autorise-le dans les réglages du site (cadenas dans la barre d'adresse).":"Caméra indisponible ("+esc(e&&e.name||"erreur")+").")+'<br><br><button type="button" class="irt-btn" id="rcam-fb">Utiliser l\'appareil photo du téléphone</button>';$("rcam-err").hidden=false;
+    const fb=$("rcam-fb");if(fb)fb.onclick=()=>{const i=CAM.inp;camStop();if(i){i.__native=true;i.click()}}}}
+function camStop(){try{CAM.s&&CAM.s.getTracks().forEach(t=>t.stop())}catch(e){}CAM.s=null;CAM.ic=null;$("rcam-v").srcObject=null;$("rcam").hidden=true}
+window.__camOpen=()=>!$("rcam").hidden;window.__camClose=()=>{CAM.inp=null;camStop()};
+$("rcam-x").onclick=()=>{CAM.inp=null;camStop()};
+$("rcam-t").onclick=async()=>{try{const tr=CAM.s.getVideoTracks()[0];CAM.torch=!CAM.torch;await tr.applyConstraints({advanced:[{torch:CAM.torch}]});$("rcam-t").classList.toggle("on",CAM.torch)}catch(e){}};
+$("rcam-l").onclick=async()=>{if(CAM.devs.length<2)return;const k=CAM.devs.findIndex(d=>d.deviceId===CAM.dev);CAM.dev=CAM.devs[(k+1)%CAM.devs.length].deviceId;LS.set("irt_camdev",CAM.dev);$("rcam-shot").disabled=true;try{await camStart()}catch(e){}$("rcam-shot").disabled=false};
+async function focusAt(x,y){const tr=CAM.s&&CAM.s.getVideoTracks()[0];if(!tr)return false;const fm=CAM.caps.focusMode||[];const adv={};
+  if(fm.includes("single-shot"))adv.focusMode="single-shot";else if(fm.includes("continuous"))adv.focusMode="continuous";
+  try{await tr.applyConstraints({advanced:[Object.assign({pointsOfInterest:[{x,y}]},adv)]})}catch(e){try{if(adv.focusMode)await tr.applyConstraints({advanced:[{focusMode:adv.focusMode}]})}catch(e2){return false}}
+  return true}
+$("rcam-v").onclick=async e=>{const v=$("rcam-v"),r=v.getBoundingClientRect(),ring=$("rcam-ring");ring.style.left=(e.clientX-r.left)+"px";ring.style.top=(e.clientY-r.top)+"px";ring.hidden=false;ring.classList.remove("ok");
+  await focusAt(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)));setTimeout(()=>ring.classList.add("ok"),500);setTimeout(()=>ring.hidden=true,1300)};
+$("rcam-shot").onclick=async()=>{const v=$("rcam-v");if(!CAM.s||!v.videoWidth)return;$("rcam-shot").disabled=true;
+  if((CAM.caps.focusMode||[]).includes("single-shot")){await focusAt(.5,.5);await new Promise(r=>setTimeout(r,450))}else await new Promise(r=>setTimeout(r,150));
+  v.classList.remove("rc-flash");void v.offsetWidth;v.classList.add("rc-flash");let blob=null;
+  if(CAM.ic&&CAM.ic.takePhoto){try{blob=await CAM.ic.takePhoto()}catch(e){blob=null}}
+  if(!blob){const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));c.width=c.height=0}
+  const inp=CAM.inp;CAM.inp=null;camStop();if(!inp||!blob)return;
+  try{const dt=new DataTransfer();dt.items.add(new File([blob],"photo-"+Date.now()+".jpg",{type:blob.type||"image/jpeg"}));inp.files=dt.files;inp.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){toast("Photo non transmise : "+((e&&e.message)||"erreur"))}};
+/* tout champ « prendre une photo » (capture) ouvre l'appareil intégré */
+document.addEventListener("click",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="file"||!t.hasAttribute("capture"))return;
+  if(t.__native){t.__native=false;return}if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;e.preventDefault();camOpen(t)},true);
 window.__irt={importObj,mergeBase,CLI:()=>CLI,INTERS:()=>INTERS};
 /* après une mise à jour lancée par ⟳ : on enchaîne la synchro */
 try{if(sessionStorage.getItem("irt_resync")){sessionStorage.removeItem("irt_resync");setTimeout(()=>{toast("Appli à jour : v"+VER,2500);syncDrive()},1200)}}catch(e){}
