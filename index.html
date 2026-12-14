@@ -2134,7 +2134,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <datalist id="th-dl-des"></datalist><datalist id="th-dl-emp"></datalist>
       </div>
     </div></div>
-<div id="thr-view" class="thr-view" hidden role="dialog" aria-modal="true" aria-labelledby="thr-title"><div class="thr-in"><button class="cl-back" id="thr-back" type="button">‹ Retour</button><div class="thr-head"><h2 class="cl-name" id="thr-title">IRLog</h2><span class="thr-sub" id="thr-sub"></span></div><div id="thr-slot"></div></div></div>
+<div id="thr-view" class="thr-view" hidden role="dialog" aria-modal="true" aria-labelledby="thr-title"><div class="thr-in"><button class="cl-back" id="thr-back" type="button">‹ Retour</button><div class="thr-head"><h2 class="cl-name" id="thr-title">IRLog</h2><span class="thr-sub" id="thr-sub"></span></div><div id="thr-slot"></div><button id="thr-pull" type="button" hidden></button></div></div>
 <script>/* COMPANION GO : un seul profil pour les deux parties (repris de l'une ou l'autre) */
 try{const a=JSON.parse(localStorage.getItem("irti_prof")||"null"),b=JSON.parse(localStorage.getItem("irt_prof")||"null"),pick=o=>({nom:o.nom||"",prenom:o.prenom||"",mail:o.mail||"",tel:o.tel||""});
   if(a&&!b)localStorage.setItem("irt_prof",JSON.stringify(pick(a)));if(b&&!a)localStorage.setItem("irti_prof",JSON.stringify(pick(b)))}catch(e){}</script>
@@ -2870,7 +2870,7 @@ function pv3(L,o){if(o&&o.pv3)return L;const i=L.indexOf("PLEXI");L=L.filter(x=>
 let LISTS=normL(null);try{const l=JSON.parse(localStorage.getItem(K+"_lists")||"null");if(l)LISTS=normL(l)}catch(e){}
 let CTX=null,DB=null,UID=null,SBX=null,IDX={};try{IDX=JSON.parse(localStorage.getItem("pm_thr_idx")||"{}")||{}}catch(e){IDX={}}
 const lsSet=(k,v)=>{try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}};
-const dref=n=>DB&&UID?DB.doc("data/users/"+UID+"/"+n):null;
+const dref=n=>DB&&UID?DB.doc("data/users/"+UID+"/"+n):null;let THR_IMP=false,ODB={};
 /* numéros de défauts sans trou : après une suppression, les numéros suivants descendent (E9 → E8…) */
 function compactNums(){const all=[];Z.forEach(z=>(z.rows||[]).forEach(r=>{(Array.isArray(r.defs)?r.defs:[]).forEach(x=>{const n=parseInt(x&&x.n,10);if(n>0)all.push(n)});if(!(Array.isArray(r.defs)&&r.defs.length)&&r.st==="D"){const f=parseInt(r.fiche,10);if(f>0)all.push(f)}}));
   const u=[...new Set(all)].sort((a,b)=>a-b),M={};let ch=false;u.forEach((n,i)=>{M[n]=i+1;if(n!==i+1)ch=true});if(!ch)return false;
@@ -2878,7 +2878,7 @@ function compactNums(){const all=[];Z.forEach(z=>(z.rows||[]).forEach(r=>{(Array
 const save=()=>{try{compactNums()}catch(e){}maj=Date.now();
   if(CTX){const id=CTX.id;lsSet("pm_thr_"+id,{zones:Z,maj,nosec:NOSEC,oldF:OLDF});lsSet("pm_thr_tpl",{lists:LISTS,maj});
     IDX[id]={maj,a:Z.reduce((a,z)=>a+(z.rows||[]).filter(r=>r.st==="A").length,0),n:Z.reduce((a,z)=>a+(z.rows||[]).length,0),d:Z.reduce((a,z)=>a+(z.rows||[]).reduce((b,r)=>b+Math.max(defsOf(r).length,r.st==="D"?1:0),0),0)};lsSet("pm_thr_idx",IDX);
-    const r1=dref("thr_"+id),r2=dref("thrTpl"),r3=dref("thrIdx");r1&&r1.set({zones:Z,maj,nosec:NOSEC,oldF:OLDF}).catch(()=>{});r2&&r2.set({lists:LISTS,maj}).catch(()=>{});r3&&r3.set({idx:IDX,maj}).catch(()=>{});
+    const r1=dref("thr_"+id),r2=dref("thrTpl"),r3=dref("thrIdx");const OF2=Object.assign({},ODB||{},OLDF||{});ODB=OF2;r1&&r1.set({zones:Z,maj,nosec:NOSEC,oldF:OF2}).catch(()=>{});r2&&r2.set({lists:LISTS,maj}).catch(()=>{});r3&&r3.set({idx:IDX,maj}).catch(()=>{});
     try{window.__itRefresh&&window.__itRefresh()}catch(e){}return}
   try{localStorage.setItem(K,JSON.stringify(Z));localStorage.setItem(K+"_maj",String(maj));localStorage.setItem(K+"_lists",JSON.stringify(LISTS))}catch(e){}if(ref)ref.set({zones:Z,maj,lists:LISTS}).catch(()=>{})};
 (async()=>{try{if(!(window.claude&&claude.use))return;const u=await claude.use("user"),db=await claude.use("db"),id=u&&await u.id();if(!db||!id)return;DB=db;UID=id;
@@ -3201,7 +3201,7 @@ function drawDef(){const d=DF.d,row=Z[DF.zi].rows[DF.ri],z=Z[DF.zi],E=DF.err;
 
 /* ---- rapports thermo par inter Q19 ---- */
 const tplGet=()=>{try{const t=JSON.parse(localStorage.getItem("pm_thr_tpl")||"null");if(t&&t.lists)return normL(t.lists)}catch(e){}return normL(null)};
-function thrOpen(id,meta,create){
+function thrOpen(id,meta,create){ODB={};
   if(!CTX)SBX={Z,LISTS,maj,sel,lastZ};
   CTX={id,meta:meta||{}};let z=[],m=0;try{const o=JSON.parse(localStorage.getItem("pm_thr_"+id)||"null");OLDF={};if(o){const raw=Array.isArray(o.zones)?o.zones:[];OLDF=o.oldF&&typeof o.oldF==="object"?o.oldF:{};z=norm(raw);m=+o.maj||0;NOSEC=!!o.nosec||(raw.length===1&&/DANS L.?[ÉE]TABLISSEMENT|LISTE [ÉE]TABLIE PAR/i.test(String(raw[0]&&raw[0].name||"")))}else NOSEC=false}catch(e){}
   Z=z;/* plus de regroupement par Local / Zone au chargement : ordre de saisie */maj=m;LISTS=tplGet();sel=null;lastZ=-1;hl=null;$("th-q").value="";$("th-qx").hidden=true;let fxd=false;try{fxd=fixDrafts()}catch(e){}try{fxd=compactNums()||fxd}catch(e){}
@@ -3209,8 +3209,13 @@ function thrOpen(id,meta,create){
   $("thr-slot").appendChild($("th-core"));$("thr-view").hidden=false;document.body.style.overflow="hidden";$("thr-view").scrollTop=0;
   if((create&&!IDX[id])||fxd)save();draw();
   (async()=>{try{const r=dref("thr_"+id),t=dref("thrTpl");if(t){const g=await t.get();if(g.exists){const d=g.data()||{};if(d.lists&&CTX&&CTX.id===id){LISTS=normL(d.lists);lsSet("pm_thr_tpl",{lists:LISTS,maj:+d.maj||0})}}}
-    if(r){const g=await r.get();if(g.exists&&CTX&&CTX.id===id){const d=g.data()||{};if((+d.maj||0)>maj&&!S&&!DF){Z=norm(d.zones);OLDF=d.oldF&&typeof d.oldF==="object"?JSON.parse(JSON.stringify(d.oldF)):{};NOSEC=!!d.nosec||(Array.isArray(d.zones)&&d.zones.length===1&&/DANS L.?[ÉE]TABLISSEMENT|LISTE [ÉE]TABLIE PAR/i.test(String(d.zones[0]&&d.zones[0].name||"")));maj=+d.maj||0;lsSet("pm_thr_"+id,{zones:Z,maj,nosec:NOSEC,oldF:OLDF});try{if(fixDrafts())save()}catch(e){}draw()}else if(!DF&&d.oldF&&typeof d.oldF==="object"&&Object.keys(d.oldF).length&&!Object.keys(OLDF||{}).length){OLDF=JSON.parse(JSON.stringify(d.oldF));lsSet("pm_thr_"+id,{zones:Z,maj,nosec:NOSEC,oldF:OLDF});draw()}}}}catch(e){}})()}
-function thrClose(){if(!CTX)return;if(DF)closeDef();if(S)close();$("thr-view").hidden=true;document.body.style.overflow="";
+    if(r){const g=await r.get();if(g.exists&&CTX&&CTX.id===id){const d=g.data()||{};if(THR_IMP)return;
+      /* anciennes fiches : toujours réunies (compte + appareil), même si une fiche est ouverte — jamais perdues */
+      {const R0=d.oldF&&typeof d.oldF==="object"?d.oldF:{};ODB=JSON.parse(JSON.stringify(R0));const add=Object.keys(R0).filter(k=>!(OLDF||{})[k]);
+        if(add.length){OLDF=Object.assign({},OLDF||{});add.forEach(k=>OLDF[k]=JSON.parse(JSON.stringify(R0[k])));lsSet("pm_thr_"+id,{zones:Z,maj,nosec:NOSEC,oldF:OLDF});
+          try{if(DF&&!DF.old&&DF.fr&&OLDF[NRM(DF.fr)]){DF.old=OLDF[NRM(DF.fr)];drawDef()}}catch(e){}if(!DF)draw()}}
+      if((+d.maj||0)>maj&&!S&&!DF){Z=norm(d.zones);OLDF=Object.assign({},OLDF||{},d.oldF&&typeof d.oldF==="object"?JSON.parse(JSON.stringify(d.oldF)):{});NOSEC=!!d.nosec||(Array.isArray(d.zones)&&d.zones.length===1&&/DANS L.?[ÉE]TABLISSEMENT|LISTE [ÉE]TABLIE PAR/i.test(String(d.zones[0]&&d.zones[0].name||"")));maj=+d.maj||0;lsSet("pm_thr_"+id,{zones:Z,maj,nosec:NOSEC,oldF:OLDF});{const R1=d.oldF&&typeof d.oldF==="object"?d.oldF:{};let sv=Object.keys(OLDF).some(k=>!R1[k]);try{if(fixDrafts())sv=true}catch(e){}if(sv)save()}draw()}else{const R0=d.oldF&&typeof d.oldF==="object"?d.oldF:{};if(Object.keys(OLDF||{}).some(k=>!R0[k]))save()/* fiches d'ici absentes du compte : renvoyées */}}}}catch(e){}})()}
+function thrClose(){THR_IMP=false;ODB={};if(!CTX)return;if(DF)closeDef();if(S)close();$("thr-view").hidden=true;document.body.style.overflow="";
   const c=$("cf-thermo");c.appendChild($("th-core"));CTX=null;NOSEC=false;OLDF={};if(SBX){Z=SBX.Z;LISTS=SBX.LISTS;maj=SBX.maj;sel=SBX.sel;lastZ=SBX.lastZ}SBX=null;hl=null;$("th-q").value="";$("th-qx").hidden=true;draw();try{window.__itRefresh&&window.__itRefresh()}catch(e){}}
 function thrDel(id){if(CTX&&CTX.id===id)thrClose();delete IDX[id];lsSet("pm_thr_idx",IDX);try{localStorage.removeItem("pm_thr_"+id)}catch(e){}
   const m=Date.now(),r1=dref("thr_"+id),r3=dref("thrIdx");r1&&r1.set({zones:[],maj:m,deleted:true}).catch(()=>{});r3&&r3.set({idx:IDX,maj:m}).catch(()=>{});try{window.__itRefresh&&window.__itRefresh()}catch(e){}}
@@ -3327,20 +3332,20 @@ async function thumb(u8,name){try{const ext=String(name).split(".").pop().toLowe
   const bmp=await createImageBitmap(new Blob([u8],{type:"image/"+(ext==="jpg"?"jpeg":ext)}));const sc=Math.min(1,640/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.72)}catch(e){return null}}
 const imgKey=id=>"pm_thr_img_"+id;
 function imgsGet(id){try{return JSON.parse(localStorage.getItem(imgKey(id))||"{}")||{}}catch(e){return{}}}
-async function imgsFor(id,n){const m=imgsGet(id);if(m[n])return m[n];try{const r=dref("thrImg_"+id+"_"+n);if(r){const g=await r.get();if(g.exists){const d=g.data()||{};m[n]=d;try{localStorage.setItem(imgKey(id),JSON.stringify(m))}catch(e){}return d}}}catch(e){}return null}
+async function imgsFor(id,n){const m=imgsGet(id);if(m[n]&&(m[n].ph||m[n].ir))return m[n];/* rien ici (ou vide) : on va chercher dans le compte */try{const r=dref("thrImg_"+id+"_"+n);if(r){const g=await r.get();if(g.exists){const d=g.data()||{};if(d.ph||d.ir){m[n]=d;try{localStorage.setItem(imgKey(id),JSON.stringify(m))}catch(e){}}return d}}}catch(e){}return m[n]||null}
 async function importDocx(id,meta,file){const buf=await file.arrayBuffer();const xml=await unzipEntry(buf,"word/document.xml");const zones=parseQ19(xml);const n=zones.reduce((a,z)=>a+z.rows.length,0);if(!n)return 0;
   try{const T=xml.replace(/<\/w:p>/g,"\n").replace(/<w:tab\/>/g," ").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&apos;|&#39;/g,"’").replace(/[ \t\u00a0]+/g," "),g=re=>{const m=T.match(re);return m?m[1].trim():""};
     const info={refcli:g(/R[ée]f[ée]rence client\s*:\s*([^\n]+?)\s*(?:\n|R[ÉE]F|$)/i),refdv:g(/R[ée]f[ée]rence DV GROUP\s*:\s*(\d[\w\-\/]*)/i)||g(/N° appel\s*:\s*(\S+)/i),activite:g(/activit[ée] exerc[ée]e\s*:\s*([^\n]+)/i),dateprec:g(/Date ou p[ée]riode du contr[ôo]le\s*:\s*([^\n]+)/i),interloc:g(/Interlocuteur de la soci[ée]t[ée]\s*:\s*([^\n]+)/i),accomp:g(/accompagnateur\s*:\s*([^\n]+)/i),listepar:g(/Liste [ée]tablie par\s*(.+?)\s*de l.entreprise/i)};
     {const m=T.match(/raison sociale\)\s*:[^\n]*\n\s*([^\n]+)/i);if(m&&!/activit/i.test(m[1]))info.adresse=m[1].trim()}
     Object.keys(info).forEach(k=>{if(!info[k])delete info[k]});localStorage.setItem("pm_thr_info_"+id,JSON.stringify(info));const cli=String(meta&&meta.client||"").trim();const cm=lsGet("pm_thr_cli",{});const keep={...info};delete keep.dateprec;cm[cli]=Object.assign({},cm[cli]||{},keep);localStorage.setItem("pm_thr_cli",JSON.stringify(cm))}catch(e){}
   let FS=[];try{FS=await parseFiches(buf,xml)}catch(e){FS=[]}
-  thrOpen(id,meta,false);OLDF={};const IM={};for(const f of FS){const im=f.imgs;delete f.imgs;f.imf=im.map(x=>String(x).split("/").pop());OLDF[f.n]=f;const ph=im[0]?await thumb(await unzipEntry(buf,"word/"+im[0].replace(/^\/?(word\/)?/,""),true).catch(()=>null),im[0]):null,ir=im[1]?await thumb(await unzipEntry(buf,"word/"+im[1].replace(/^\/?(word\/)?/,""),true).catch(()=>null),im[1]):null;if(ph||ir){IM[f.n]={ph,ir};const r=dref("thrImg_"+id+"_"+f.n);r&&r.set({ph,ir}).catch(()=>{})}}
-  try{localStorage.setItem(imgKey(id),JSON.stringify(IM))}catch(e){}
+  THR_IMP=true;try{thrOpen(id,meta,false)}finally{}const NOF={};OLDF=NOF;const IM={};for(const f of FS){const im=f.imgs;delete f.imgs;f.imf=im.map(x=>String(x).split("/").pop());NOF[f.n]=f;const ph=im[0]?await thumb(await unzipEntry(buf,"word/"+im[0].replace(/^\/?(word\/)?/,""),true).catch(()=>null),im[0]):null,ir=im[1]?await thumb(await unzipEntry(buf,"word/"+im[1].replace(/^\/?(word\/)?/,""),true).catch(()=>null),im[1]):null;if(ph||ir){IM[f.n]={ph,ir};const r=dref("thrImg_"+id+"_"+f.n);r&&r.set({ph,ir}).catch(()=>{})}}
+  OLDF=NOF;try{localStorage.setItem(imgKey(id),JSON.stringify(IM))}catch(e){}
   {const W=(zones.warn||[]).slice(),wd=v=>new Set(NRM(v).replace(/N\s*°\s*/g,"").split(/[\s\/,·;:()]+/).filter(w=>w.length>=2));
     zones.forEach(z=>z.rows.forEach(r=>{if(!r.prevF)return;r.prevF.split("/").forEach(n=>{const f=OLDF[n];if(!f)return;const fw=wd([f.loc,f.emp,f.eq].join(" ")),rw=[...wd(r.rep)].filter(w=>!/^(ARMOIRE|COFFRET|TGBT|TABLEAU|PUPITRE|\d+)$/.test(w));
       if(rw.length&&!rw.some(w=>fw.has(w)))W.push("La fiche "+n+" indique « "+[f.loc,f.emp,f.eq].filter(Boolean).join(" / ")+" », mais "+n+" est rangé sur « "+[z.name,r.emp,r.rep].filter(Boolean).join(" – ")+" » : à vérifier.")})}));
     try{if(W.length)localStorage.setItem("pm_thr_warn_"+id,JSON.stringify(W));else localStorage.removeItem("pm_thr_warn_"+id)}catch(e){}}
-  NOSEC=!!zones.nosec;Z=NOSEC?[{name:"",rows:zones.flatMap(z=>z.rows)}]:zones;sel=null;hl=null;save();draw();return n}
+  NOSEC=!!zones.nosec;Z=NOSEC?[{name:"",rows:zones.flatMap(z=>z.rows)}]:zones;OLDF=NOF;sel=null;hl=null;save();THR_IMP=false;draw();return n}
 async function importFiches(id,file){const buf=await file.arrayBuffer();const xml=await unzipEntry(buf,"word/document.xml");let FS=[];try{FS=await parseFiches(buf,xml)}catch(e){FS=[]}if(!FS.length)return 0;
   const NO={},IM=imgsGet(id);for(const f of FS){const im=f.imgs||[];delete f.imgs;f.imf=im.map(x=>String(x).split("/").pop());NO[f.n]=f;const ph=im[0]?await thumb(await unzipEntry(buf,"word/"+im[0].replace(/^\/?(word\/)?/,""),true).catch(()=>null),im[0]):null,ir=im[1]?await thumb(await unzipEntry(buf,"word/"+im[1].replace(/^\/?(word\/)?/,""),true).catch(()=>null),im[1]):null;IM[f.n]={ph,ir};const r=dref("thrImg_"+id+"_"+f.n);r&&r.set({ph,ir}).catch(()=>{})}
   try{localStorage.setItem(imgKey(id),JSON.stringify(IM))}catch(e){}OLDF=NO;save();return FS.length}
@@ -3391,6 +3396,16 @@ async function prepTerrain(it,prevId,prevDate,ci){let o=null;if(prevId){try{o=JS
   return{type:"irlog-terrain-prep",v:1,at:new Date().toISOString(),from:"COMPANION",inters:[{id:it.id,client:cli,date:it.date||"",ref:it.refDV||""}],clients:{[cli]:c}}}
 window.__thr={importTerrain:(id,meta,p,m)=>importTerrain(id,meta,p,m),prepTerrain:(it,p,d,c)=>prepTerrain(it,p,d,c),test:()=>testQ19(),fromPrev:(id,meta,oid,od)=>fromPrev(id,meta,oid,od),importDocx:(id,meta,f)=>importDocx(id,meta,f),del:id=>thrDel(id),has:id=>!!IDX[id],info:id=>IDX[id]||null,open:(id,meta,create)=>thrOpen(id,meta,create),isOpen:()=>!!CTX,close:()=>thrClose()};
 $("thr-back").onclick=()=>thrClose();
+/* bouton « Version du compte » : reprend la dernière version enregistrée (PC ↔ téléphone) sans rien perdre */
+$("thr-pull").onclick=async()=>{if(!CTX)return;const id=CTX.id,b=$("thr-pull");const r=dref("thr_"+id);if(!r){thInfo("Compte indisponible ici");return}
+  b.disabled=true;b.textContent="⟳ Chargement…";
+  try{const g=await r.get();if(!g.exists||!CTX||CTX.id!==id){thInfo("Rien dans le compte pour cet IRLOG");return}const d=g.data()||{};const R0=d.oldF&&typeof d.oldF==="object"?d.oldF:{};
+    const n0=Object.keys(OLDF||{}).length;OLDF=Object.assign({},OLDF||{},JSON.parse(JSON.stringify(R0)));ODB=JSON.parse(JSON.stringify(R0));
+    if(!S&&!DF&&(+d.maj||0)>=maj&&Array.isArray(d.zones)){Z=norm(d.zones);NOSEC=!!d.nosec;maj=+d.maj||0}
+    lsSet("pm_thr_"+id,{zones:Z,maj,nosec:NOSEC,oldF:OLDF});if(Object.keys(OLDF).some(k=>!R0[k]))save();
+    if(DF&&DF.fr&&!DF.old&&OLDF[NRM(DF.fr)]){DF.old=OLDF[NRM(DF.fr)];drawDef()}else draw();
+    thInfo("À jour : "+Object.keys(OLDF).length+" ancienne(s) fiche(s) (compte "+Object.keys(R0).length+", ici avant "+n0+")")}
+  catch(e){thInfo("Mise à jour impossible : "+((e&&e.message)||"erreur"))}finally{b.disabled=false;b.textContent="⟳ Version du compte"}};
 
 /* ---- export Word (.docx) : tableau « liste des matériels et installations existants » ---- */
 const X=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
